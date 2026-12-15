@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+<title>禽病學 - yc._vetalk</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/nav.css">
+<link rel="stylesheet" href="../../assets/ah.css?v=4">
+</head>
+<body class="ah">
+
+<header>
+  <a class="header-brand" href="../../index.html">
+    <h1>yc._vetalk</h1>
+    <div class="subtitle">DVM Course Notes · 大一～大四</div>
+  </a>
+  <div class="site-nav" id="siteNav" data-base="../../" data-current="大四"></div>
+  <div class="header-right">
+    <div class="search-wrap lg" style="width:260px;">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="跨科目／週次搜尋..." autocomplete="off">
+      <div id="searchResults" class="search-results"></div>
+    </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="切換深色/淺色模式">🌙</button>
+  </div>
+</header>
+<div class="nav-panel" id="navPanel"></div>
+
+<section class="pagehead">
+  <div class="pagehead__inner">
+    <p class="pagehead__eyebrow"><a href="../../index.html">yc._vetalk</a><i>/</i><span>禽病學</span></p>
+    <h1 class="pagehead__title">🐔 禽病學</h1>
+    <p class="pagehead__lede">大四上課程週次筆記，上課後依進度整理。</p>
+  </div>
+</section>
+
+<main class="homewrap">
+  <h2>期中範圍・統整</h2>
+  <ul class="hero-doors hero-doors--topics" id="tongzheng-doors">
+    <li>
+      <a class="hero-door hero-door--rust" href="期中統整.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">統整</span>
+          <h3 class="hero-door__title">期中範圍所有疾病一頁看完</h3>
+          <p class="hero-door__desc">14 個病的病原、臨床、診斷、疫苗（時間、型別、途徑）、治療與防治總表；疫苗打誰、診斷方法對照、症狀反查、數字速背（ICPI／IVPI／MDT）。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="期末統整.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">統整</span>
+          <h3 class="hero-door__title">期末範圍統整</h3>
+          <p class="hero-door__desc">21 份講義：病毒、細菌、黴菌與非傳染性、原蟲、披衣菌總表；生產免疫總論；疫苗時間表；病毒分離、細菌培養鑑定；症狀反查；集合題（經卵傳播、人畜共通、兩端濃染…）；治療與停藥期；數字速背。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="期末讀書地圖.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">地圖</span>
+          <h3 class="hero-door__title">期末讀書地圖</h3>
+          <p class="hero-door__desc">21 份講義怎麼開始讀：一個 6 格骨架、九個群組、六條故事線（免疫抑制、呼吸道複合、腸道、種雞與垂直傳播、鑑別、蟲媒）的互動白板；七區塊讀書順序、每份講義五步讀法、自我測驗模式。</p>
+          <span class="hero-door__link">打開地圖 →</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <h2>期中範圍・考古</h2>
+  <ul class="hero-doors hero-doors--topics" id="kaogu-doors">
+    <li>
+      <a class="hero-door hero-door--slate" href="期中考古.html#section-chen2022">
+        <div class="hero-door__body">
+          <span class="hero-door__index">陳</span>
+          <h3 class="hero-door__title">陳慧文老師</h3>
+          <p class="hero-door__desc">2016 選擇 20＋手寫問答 4、2022 單選 5＋多選 10（缺後半手寫題）、2023 手寫問答 5（回憶）；禽流感、新城病、IB、ILT、寵物鳥。照原卷題型呈現，附原卷照片、答案與詳解。</p>
+          <span class="hero-door__link">看考古 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="期中考古.html#section-wu111">
+        <div class="hero-door__body">
+          <span class="hero-door__index">吳</span>
+          <h3 class="hero-door__title">吳乃慧老師</h3>
+          <p class="hero-door__desc">111 學年選擇 7＋手寫填空 4＋問答 2、109 學年選擇 5＋手寫填空 5＋問答 4（含腦切片、肝臟圖）；MD、AL／RE、IBD、CIA、Reo、生物安全。最後附重複考點表。</p>
+          <span class="hero-door__link">看考古 →</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <h2>練習與複習</h2>
+  <ul class="hero-doors hero-doors--topics" id="practice-doors">
+    <li>
+      <a class="hero-door hero-door--amber" href="自我測驗/index.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">練習</span>
+          <h3 class="hero-door__title">自我測驗</h3>
+          <p class="hero-door__desc">31 章共 1262 題（期中 12 章＋期末 19 章；講義概念題＋臨床情境題＋歷屆國考題含逐選項詳解），依章節脈絡排列；作答後立即看解析，有錯題本與「隨機 25 題」。</p>
+          <span class="hero-door__link">開始做題 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <span class="unpub-link" title="尚未公開發布" style="color:var(--fg-faint);cursor:not-allowed;">
+        <div class="hero-door__body">
+          <span class="hero-door__index">期末</span>
+          <h3 class="hero-door__title">期末國考複習</h3>
+          <p class="hero-door__desc">期末範圍（第 13–33 份講義）歷屆國考 305 題：可依章節、年份、題數設定條件混合抽題，一次一題作答、記錄錯題；也可依講義順序瀏覽，每題逐選項詳解。</p>
+          <span class="hero-door__link">開始複習 →</span>
+        </div>
+      </span>
+    </li>
+    <li>
+      <span class="unpub-link" title="尚未公開發布" style="color:var(--fg-faint);cursor:not-allowed;">
+        <div class="hero-door__body">
+          <span class="hero-door__index">國考</span>
+          <h3 class="hero-door__title">歷屆國考題統整</h3>
+          <p class="hero-door__desc">專技高考獸醫傳染病學 97–115 年禽相關 631 題，依疾病分組（期中、期末混在一起），含官方答案；489 題有逐選項詳解。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </span>
+    </li>
+  </ul>
+
+  <h2>期中範圍・講義筆記（01–12）</h2>
+  <ul class="hero-doors hero-doors--topics">
+    <li>
+      <a class="hero-door hero-door--slate" href="week01_禽流感.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">01</span>
+          <h3 class="hero-door__title">禽流感 (AI)</h3>
+          <p class="hero-door__desc">H5、H7 須通報：HA／NA 功能與受體、HA 切位決定 HPAI vs. LPAI、IVPI 判定、典型病變與 ND／IB 鑑別、H5N1 2.3.4.4b 跨物種傳播（乳牛）、生物安全與疫苗定位；14 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="week02_新城病.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">02</span>
+          <h3 class="hero-door__title">新城病 (ND)</h3>
+          <p class="hero-door__desc">甲類、WOAH 通報：F 蛋白切位與毒力、法定定義與 MDT／ICPI／IVPI（附 ICPI 試算）、vvND vs. nvND、與 HPAI／IB／ILT 鑑別、六種接種計畫；18 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--slate" href="week03_傳染性支氣管炎.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">03</span>
+          <h3 class="hero-door__title">傳染性支氣管炎 (IB)</h3>
+          <p class="hero-door__desc">乙類、發病率高死亡率低：基因型 vs. 血清型、五種病原型、親腎型機轉與 false layer、與 ND／HPAI／ILT 鑑別、四種接種計畫與多型別策略；18 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="week04_傳染性喉頭氣管炎.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">04</span>
+          <h3 class="hero-door__title">傳染性喉頭氣管炎 (ILT)</h3>
+          <p class="hero-door__desc">疱疹病毒：咳血、病變只在呼吸道與核內包涵體、三叉神經節潛伏與緊迫再發、CAM 接種分離、點眼最佳飲水最差、ELISA 不代表保護力、接種雞潛伏帶毒；12 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--amber" href="week05_寵物鳥病毒病.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">05</span>
+          <h3 class="hero-door__title">寵物鳥病毒病</h3>
+          <p class="hero-door__desc">鸚鵡四大病毒病：玻那病毒（PDD）、多瘤病毒、環狀病毒（PBFD）、痘病毒；症狀三圈篩選、包涵體位置、多瘤病毒 PCR 判讀、疫苗與消毒劑；12 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--slate" href="week06_總論與解剖.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">06</span>
+          <h3 class="hero-door__title">總論與解剖</h3>
+          <p class="hero-door__desc">家禽種類與育種目標、ZW 性別決定、禽類 vs. 哺乳類（無橫膈、氣囊、泄殖腔）、大體解剖對應各病的病變位置、採樣部位、華氏囊與血液抹片；12 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="week07_種禽生產醫學.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">07</span>
+          <h3 class="hero-door__title">種禽生產醫學與生物安全</h3>
+          <p class="hero-door__desc">種雞金字塔與垂直傳播（ALV、PD）、育雛溫度與雛雞行為、育成整齊度、光照計畫、種蛋與孵化、生物安全風險來源、消毒劑效力；12 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--amber" href="week08_馬立克病.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">08</span>
+          <h3 class="hero-door__title">馬立克病 (MD)</h3>
+          <p class="hero-door__desc">疱疹病毒 T 細胞淋巴瘤：三血清型與疫苗株、羽毛毛囊排毒、致病機轉、四種病型、診斷腫瘤非感染與 meq PCR、MD／LL／RE 鑑別表、疫苗保存與失敗原因；12 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--slate" href="week09_禽白血病與網狀內皮增生症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">09</span>
+          <h3 class="hero-door__title">禽白血病與網狀內皮增生症</h3>
+          <p class="hero-door__desc">反轉錄病毒腫瘤：ALV 亞群（A→LL、J→ML、E 內源性）、垂直傳播與免疫耐受（V+A–S+）、p27 ELISA 限制、ALV-J 清除計畫；REV A／T 株與疫苗汙染；四病鑑別；12 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--amber" href="week10_傳染性華氏囊病.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">10</span>
+          <h3 class="hero-door__title">傳染性華氏囊病 (IBD)</h3>
+          <p class="hero-door__desc">Birnavirus（無封套 dsRNA 兩段、2 血清型）破壞華氏囊 B 細胞：&lt; 3 週齡免疫抑制、3–6 週齡急性；vvIBDV／classical／variant 死亡率與華氏囊病變；RT-PCR、RFLP；移行抗體空窗期與疫苗選擇、台灣建議計畫；14 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="week11_雞傳染性貧血.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">11</span>
+          <h3 class="hero-door__title">雞傳染性貧血 (CIA)</h3>
+          <p class="hero-door__desc">最小的環狀 ssDNA 病毒攻擊骨髓與胸腺 T 前驅細胞：再生不良貧血（PCV ≤ 27%）、藍翅病、黃骨髓、胸腺萎縮；垂直傳播、年齡抵抗性；疫苗打種雞（8 週齡至開產前 4 週）；14 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="week12_呼腸孤病毒.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">12</span>
+          <h3 class="hero-door__title">家禽里奧病毒感染症 (ARV)</h3>
+          <p class="hero-door__desc">Orthoreovirus（無封套 dsRNA、耐熱）：肉雞病毒性關節炎／腱鞘炎、腓腸肌腱斷裂、矮小症候群；關節液清澈 vs 混濁；潛伏期與接種途徑；種雞開產前接種；14 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <h2>期末範圍・講義筆記（13 起）</h2>
+  <ul class="hero-doors hero-doors--topics" id="final-doors">
+    <li>
+      <a class="hero-door hero-door--slate" href="week13_黴菌感染症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">13</span>
+          <h3 class="hero-door__title">黴菌感染症（麴菌病、念珠菌病）</h3>
+          <p class="hero-door__desc">麴菌病：A. fumigatus、吸入潮濕墊料孢子、氣囊與肺白色粟粒狀肉芽腫、PAS／GMS、培養陽性不等於發病、無有效治療；念珠菌病：伺機內源感染、嗉囊偽膜、菌絲＋酵母、硫酸銅飲水；國考 12 題對照；13 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--amber" href="week14_非傳染性疾病.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">14</span>
+          <h3 class="hero-door__title">非傳染性疾病（黃麴毒素、佝僂病、白肌病、腹水症）</h3>
+          <p class="hero-door__desc">黃麴毒素：產生菌與 B／G 群、B1 最毒、鴨火雞最敏感、肝代謝後才有毒、飼料 HPLC、無解毒劑；佝僂病：D3／鈣／磷，副甲狀腺與血管侵入的差別；維生素 E／硒：腦軟化症、營養性肌病、白肌病；腹水症：右心衰竭；13 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="week15_家禽生產.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">15</span>
+          <h3 class="hero-door__title">家禽生產</h3>
+          <p class="hero-door__desc">王金和老師：白肉雞育種金字塔（GGP→GP→PS→肉雞、A／B 公系 C／D 母系）、遺傳率高低性狀、種雞場公母分飼；有色肉雞無育種計畫、人工授精；蛋雞流程與光照、性連遺傳鑑別雌雄、孵化溫濕度、強迫換羽、溯源編碼；鴨鵝；講義問題思考參考答案；13 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="week16_禽類免疫系統.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">16</span>
+          <h3 class="hero-door__title">禽類免疫系統</h3>
+          <p class="hero-door__desc">王金和老師：初級（骨髓、華氏囊、胸腺）與次級淋巴器官、雞沒有淋巴結；華氏囊發育與 23 週齡消失；異嗜球與 H/L ratio；IgY；母源抗體（卵黃 IgY、蛋白 IgM／IgA）與 3–4 週齡歸零、保護缺口；ELISA；講義問題思考參考答案；13 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--slate" href="week17_疫苗與疫苗接種.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">17</span>
+          <h3 class="hero-door__title">疫苗與疫苗接種</h3>
+          <p class="hero-door__desc">王金和老師：活毒（MHC I、CD8）vs 死毒（MHC II、CD4）、只用活毒 vs 活死併用；七種接種途徑（點眼 &gt; 噴霧 &gt; 飲水，IBD 飲水例外）、飲水步驟與脫脂奶、噴霧顆粒與氣囊；母源抗體干擾 IBD &gt; ND &gt; IB &gt; ILT、半衰期 4 天；病毒干擾；ND 疫苗株；種雞與肉雞免疫計畫；14 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--amber" href="week18_雞血清抗體力價判讀.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">18</span>
+          <h3 class="hero-door__title">雞血清抗體力價判讀</h3>
+          <p class="hero-door__desc">王金和老師：測抗體的目的與時間、建立基本資料；樣本數公式（ln α／ln(1−p)，5% → 59）；HI 用 2ⁿ、ELISA 幾何平均；CV 與老師的反駁、VI＝Mean／CV；種雞 3000× 安全；抗體能否診斷與樓上樓下 IBD 案例；附樣本數與 GM／CV／VI 計算機；13 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="week19_禽間質肺病毒感染症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">19</span>
+          <h3 class="hero-door__title">禽間質肺病毒感染症（aMPV）</h3>
+          <p class="hero-door__desc">Pneumoviridae Metapneumovirus、(−)ssRNA、不凝集紅血球、A–D 亞型（台灣 B）；TRT、ART、腫頭症候群（肉雞 4–6 週、肉種雞 30–52 週）；纖毛上皮受損與細菌混合感染；TOC 分離；活毒保呼吸道、死毒保輸卵管；各種接種計畫；13 題含臨床情境。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="week20_禽痘.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">20</span>
+          <h3 class="hero-door__title">禽痘（Fowl pox）</h3>
+          <p class="hero-door__desc">Avipoxvirus：有封套 dsDNA、質內包涵體（Bollinger bodies）；宿主特異性；蚊蟲與傷口傳播；皮膚型（丘疹→水泡→膿疱→痂皮）vs 白喉型（偽膜不易剝落、窒息）；CAM 分離；與 ILT、維生素 A 缺乏鑑別；翼膜接種看發痘率；13 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="week21_水禽疾病一.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">21</span>
+          <h3 class="hero-door__title">水禽疾病（一）：鴨病毒性肝炎、鴨瘟</h3>
+          <p class="hero-door__desc">水禽飼養與疾病總覽；鴨病毒性肝炎：DHAV（Picornaviridae）三型、6 週內雛鴨、24 小時潛伏、角弓反張、肝出血、卵黃抗體與疫苗計畫、DHBV 不是 DVH；鴨瘟（DVE）：Anatid herpesvirus 1、三叉神經節潛伏、全身出血、腸環狀帶、偽膜、核內包涵體、台灣未證實；14 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--slate" href="week22_水禽疾病二.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">22</span>
+          <h3 class="hero-door__title">水禽疾病（二）：小病毒、HNEG、坦布蘇</h3>
+          <p class="hero-door__desc">水禽小病毒（Derzsy's disease，GPV／MDPV）：垂直傳播、5 週內死亡率 45–100%、耐過短嘴吐舌、纖維素性腸炎與嗜鹼性核內包涵體、疫苗時程；鵝出血性腎炎腸炎（多瘤病毒、痛風、無包涵體）；坦布蘇（黃病毒、蚊媒、卵巢出血、無疫苗）；13 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--amber" href="week23_葡萄球菌感染症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">23</span>
+          <h3 class="hero-door__title">葡萄球菌感染症</h3>
+          <p class="hero-door__desc">S. aureus（凝固酶陽性）是家禽唯一致病的葡萄球菌；傷口、肚臍、免疫抑制入侵；骨髓炎、關節炎、臍炎、敗血症、壞疽性皮膚炎、趾瘤症；血液瓊脂 β 溶血、凝固酶、甘露醇；鑑別診斷；抗藥性常見要做藥敏；12 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="week24_沙門氏菌感染症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">24</span>
+          <h3 class="hero-door__title">沙門氏菌感染症（雛白痢、家禽傷寒、副傷寒）</h3>
+          <p class="hero-door__desc">S. Pullorum 與 Gallinarum 無運動性、宿主特異、經卵巢垂直傳播；雛白痢 2–3 週內死亡率近 100%、白色下痢、多器官結節；全血凝集（不可用於火雞鴨）→ 試管凝集確認；不建議抗生素；家禽傷寒打成禽；副傷寒（Enteritidis、Typhimurium）與公共衛生、S. Arizonae；14 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="week25_家禽結核病.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">25</span>
+          <h3 class="hero-door__title">家禽結核病</h3>
+          <p class="hero-door__desc">Mycobacterium avium：抗酸性、生長 7 天到 3 週、環境存活數年；人畜共通；經口感染；食慾正常但漸進消瘦；肝脾腸骨髓堅硬黃白色結節、中心凝固性壞死肉芽腫；抗酸染色、培養、PCR；環境清潔與生物安全；12 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--slate" href="week26_家禽霍亂.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">26</span>
+          <h3 class="hero-door__title">家禽霍亂（Fowl cholera）</h3>
+          <p class="hero-door__desc">Pasteurella multocida：革蘭氏陰性、兩端濃染、不長 MacConkey；莢膜 A、B、D、E、F 與菌體 1–16，台灣 1:A；火雞水禽最敏感、雞以產蛋群為主；帶原禽鼻腔、不經糞便；急性出血性敗血症、慢性肉垂關節腫大；疫苗（鋁膠、PlpE 次單位）；通常對 penicillin 敏感；13 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--amber" href="week27_傳染性漿膜炎.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">27</span>
+          <h3 class="hero-door__title">傳染性漿膜炎（雷氏桿菌症）</h3>
+          <p class="hero-door__desc">Riemerella anatipestifer：革蘭氏陰性、兩端濃染、喜 CO2；21 型、台灣 1、2、6、10 型、幾乎無交叉保護；4 週內幼鴨鵝；呼吸道與腳底傷口；神經症狀與心外膜、肝包膜、氣囊纖維素性漿膜炎；分離程序與 PCR；疫苗有限、藥敏選藥；12 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="week28_傳染性鼻炎.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">28</span>
+          <h3 class="hero-door__title">傳染性鼻炎（可利查）</h3>
+          <p class="hero-door__desc">Avibacterium paragallinarum：需 NAD 與 CO2、衛星現象；Page A、B、C 型，台灣 C 型；HA 與莢膜；雞是唯一宿主、產蛋母雞最重；帶原雞空氣傳播、不經蛋；臉腫流鼻涕、發病高死亡低；鑑別診斷；不活化疫苗 10–20 週兩次；12 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="week29_大腸桿菌症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">29</span>
+          <h3 class="hero-door__title">大腸桿菌症（Colibacillosis）</h3>
+          <p class="hero-door__desc">APEC 原發或繼發；EMB 金屬光澤、MacConkey 粉紅；O1、O2、O35、O78；宿主易感性比毒力重要；經蛋傳播、種蛋汙染是最重要來源；局部型（臍炎、蜂窩性組織炎、腫頭、輸卵管炎）與全身型（氣囊病＝CRD、心包炎、Hjarre's）；不建議抗生素、種蛋 2 小時內燻蒸、無黴漿菌；13 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--amber" href="week30_梭菌感染症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">30</span>
+          <h3 class="hero-door__title">梭菌感染症</h3>
+          <p class="hero-door__desc">潰瘍性腸炎（C. colinum，鵪鶉病，十二指腸潰瘍、肝壞死）；壞死性腸炎（C. perfringens A／C／G，2–5 週肉雞，球蟲，空迴腸 Turkish towel）；肉毒中毒（C 型 BoNT、腐屍－蛆循環、弛緩性麻痺、無病變、驗血清毒素）；壞疽性皮膚炎（C. septicum 等，免疫抑制後）；14 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--rust" href="week31_黴漿菌症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">31</span>
+          <h3 class="hero-door__title">黴漿菌症（MG、MS）</h3>
+          <p class="hero-door__desc">黴漿菌無細胞壁、煎蛋樣菌落；MG：雞 CRD（＋E. coli 為 CCRD）、火雞傳染性鼻竇炎、介卵傳播、血清監測（SPA、ELISA）、抗生素無法清除、疫苗 F／6/85／TS-11；MS：傳染性滑膜炎（跗關節、足墊）、氣囊炎、蛋殼異常、台灣無疫苗；14 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--green" href="week32_原蟲感染症.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">32</span>
+          <h3 class="hero-door__title">原蟲感染症（球蟲、黑頭病、白冠病）</h3>
+          <p class="hero-door__desc">雞球蟲症：7 種 Eimeria 寄生部位、極端值（卵囊最大 maxima、prepatent 最長 necatrix）、E. tenella 盲腸鮮血便、芽孢化條件、穿梭／輪換用藥、早熟株疫苗；黑頭病：組織滴蟲經盲腸蟲卵與蚯蚓、火雞重、硫磺黃色便、盲腸乾酪栓＋肝臟菊花狀壞死；白冠病：L. caulleryi 糠蚊、台灣夏季喀血貧血、二代裂殖體、ppm 與停藥期；15 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="hero-door hero-door--slate" href="week33_禽披衣菌病.html">
+        <div class="hero-door__body">
+          <span class="hero-door__index">33</span>
+          <h3 class="hero-door__title">禽披衣菌病（鸚鵡熱）</h3>
+          <p class="hero-door__desc">Chlamydia psittaci：絕對細胞內寄生、人畜共通；鴿子最常感染、火雞鴨比雞易感、多為不顯性；運輸緊迫誘發；糞口與吸入、垂直傳播；結膜炎、纖維素性胸膜炎、肝脾腫大、火雞心包炎；雞胚／細胞培養分離；無疫苗，運輸前後 0.5% 氯四環素 45 天；12 題。</p>
+          <span class="hero-door__link">閱讀筆記 →</span>
+        </div>
+      </a>
+    </li>
+  </ul>
+</main>
+
+<footer class="sitefoot">
+  <div class="sitefoot__inner">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式臨床診斷或用藥依據。</div>
+</footer>
+
+<script src="../../assets/site.js"></script>
+<script src="../../search-index.js"></script>
+<script src="../../assets/global-search.js"></script>
+<script src="../../assets/nav-data.js"></script>
+<script src="../../assets/nav.js"></script>
+<script>
+const SITE_ROOT = "../../";
+initGlobalSearch('searchInput', 'searchResults');
+initSiteNav('siteNav', 'navPanel');
+</script>
+
+</body>
+</html>
