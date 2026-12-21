@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>禽病學：期末專題 - yc._vetalk</title>
+<link rel="stylesheet" href="../../assets/nav.css">
+<link rel="stylesheet" href="../../assets/ah.css?v=5">
+<style>
+.pdf-link{color:inherit;text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
+.pdf-link:hover{color:var(--accent)}
+.exam-card .figure img{max-width:460px}
+.exam-card .quiz-type{white-space:nowrap}
+:root{--pdfw:46vw}
+#pdfPanel{position:fixed;top:0;right:0;bottom:0;width:var(--pdfw);z-index:900;display:none;flex-direction:column;background:var(--bg,#fff);border-left:1px solid var(--line,#ddd);box-shadow:-6px 0 18px rgba(0,0,0,.08)}
+body.pdf-open #pdfPanel{display:flex}
+body.pdf-open{padding-right:var(--pdfw)}
+#pdfPanel .pdfbar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line,#ddd);font-size:.85rem;background:var(--bg-soft,#f7f4ef)}
+#pdfPanel .pdfbar strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pdfPanel .pdfbar button,#pdfPanel .pdfbar a{font:inherit;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:var(--fg,#333);border-radius:6px;padding:3px 9px;cursor:pointer;text-decoration:none}
+#pdfPanel iframe{flex:1;width:100%;border:0;background:#525659}
+#pdfDrag{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:col-resize;z-index:2}
+#pdfDrag::after{content:"";position:absolute;left:4px;top:50%;width:2px;height:48px;margin-top:-24px;border-radius:2px;background:var(--line,#bbb)}
+body.pdf-dragging iframe{pointer-events:none}
+body.pdf-dragging{user-select:none;cursor:col-resize}
+@media (max-width:900px){:root{--pdfw:100vw}body.pdf-open{padding-right:0}}
+</style>
+
+<style>@media (min-width:1040px){.pagewrap{max-width:none}.pagebody{max-width:none}}
+.pagebody .table-wrap table th,.pagebody .table-wrap table td{padding:.5rem .6rem}
+.tp-fig{margin:1rem 0 1.2rem}.tp-svg{display:block;width:100%;max-width:860px;height:auto;border:1px solid var(--line,#ddd);border-radius:10px}.tp-fig figcaption{font-size:.85rem;color:var(--fg-muted,#777);margin-top:.35rem}</style>
+</head>
+<body class="ah">
+
+<header>
+  <a class="header-brand" href="../../index.html">
+    <h1>yc._vetalk</h1>
+    <div class="subtitle">DVM Course Notes · 大一～大四</div>
+  </a>
+  <div class="site-nav" id="siteNav" data-base="../../" data-current="大四"></div>
+  <div class="header-right">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="搜尋本頁內容..." oninput="doSearch(this.value)" autocomplete="off">
+      <div id="searchResults" class="search-results"></div>
+    </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="切換深色/淺色模式">🌙</button>
+  </div>
+</header>
+<div class="nav-panel" id="navPanel"></div>
+
+<section class="pagehead">
+  <div class="pagehead__inner">
+    <div class="breadcrumb">
+      <a href="../../index.html">網頁筆記首頁</a><span class="sep">›</span><a href="index.html">禽病學</a><span class="sep">›</span><span class="current">期末專題</span>
+    </div>
+    <div class="page-head">
+      <h1 class="page-title">期末專題：跨章節概念 Cross-chapter Concepts</h1>
+      <p class="page-subtitle">複習時問到、跨好幾份講義的觀念，一題一節：一句話結論、牽涉講義、國考考法與練習題</p>
+    </div>
+    <div class="meta-bar">
+      <div class="meta-item"><div class="meta-label">科目</div><div class="meta-value">禽病學（大四上・期末）</div></div>
+      <div class="meta-item"><div class="meta-label">資料來源</div><div class="meta-value">本學期禽病學講義筆記（期中第 1–12 份、期末第 13–33 份）；串連推論另標「推測」</div></div>
+      <div class="meta-item"><div class="meta-label">最後更新</div><div class="meta-value">2026-12-21</div></div>
+      <div class="meta-item"><div class="meta-label">整理狀態</div><div class="meta-value">持續新增（目前 6 個專題）</div></div>
+    </div>
+  </div>
+</section>
+<div class="pagewrap">
+  <nav class="toc">
+    <div class="section-label">總覽</div>
+    <a class="active" onclick="showSection('abstract')" id="nav-abstract"><span class="nav-icon">⭐</span> 怎麼用這頁</a>
+    <div class="section-label" style="margin-top:8px;">專題</div>
+    <a onclick="showSection('immuno')" id="nav-immuno"><span class="nav-icon">🛡️</span> 免疫抑制</a>
+    <a onclick="showSection('types')" id="nav-types"><span class="nav-icon">🔢</span> 血清型、毒素型、基因型</a>
+    <a onclick="showSection('gram')" id="nav-gram"><span class="nav-icon">🧫</span> 細菌的三個基本特徵</a>
+    <a onclick="showSection('tests')" id="nav-tests"><span class="nav-icon">🧪</span> 鑑定與檢驗試驗</a>
+    <a onclick="showSection('maternal')" id="nav-maternal"><span class="nav-icon">🥚</span> 移行抗體（母源抗體）</a>
+    <a onclick="showSection('serum')" id="nav-serum"><span class="nav-icon">🩸</span> 血清、血漿與採血管</a>
+    <div class="section-label" style="margin-top:8px;">索引</div>
+    <a onclick="showSection('notes')" id="nav-notes"><span class="nav-icon">🗂️</span> 各章讀書補充Note索引</a>
+  </nav>
+
+  <main class="pagebody" id="mainContent">
+
+    <div class="section" id="section-abstract">
+      <div class="section-head"><div class="section-num">1</div><h2>怎麼用這頁</h2></div>
+      <p class="section-desc">期末複習時問到的「跨章節」概念，一題一節，集中在這裡。</p>
+
+      <div class="overview">
+        <div class="overview__title overview__title--kp">KEY POINTS</div>
+        <ol>
+          <li>這頁收<strong>跨好幾份講義</strong>的概念：同一個觀念在很多病裡出現（例如免疫抑制、經蛋傳播、伺機感染），單看一份講義看不出來。</li>
+          <li>每個專題都附：一句話結論、牽涉哪些講義、連回原筆記、國考怎麼考、練習題。</li>
+          <li>只跟單一章節有關的問題（例如「HPLC 是什麼」），照舊放在該週筆記的黃框讀書補充Note；本頁最後一節列出全部索引。</li>
+          <li><strong>易錯題</strong>：請我「這題再解釋一次」的國考題、練習題，集中在國考區的<a href="../../國考/易錯題統整.html">易錯題統整</a>（跨科目），可以直接拿來自我測驗。</li>
+        </ol>
+      </div>
+      <h3>專題目錄</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>專題</th><th>一句話結論</th><th>牽涉講義</th><th>整理日期</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#section-immuno">免疫抑制：IBD、CIA 為什麼一直出現在別的病裡</a></td><td>IBD、CIA、MD 會把雞的免疫打掉，伺機型的病（葡萄球菌、梭菌、大腸桿菌、球蟲……）就趁虛而入，所以講義把它們列為「誘因」。</td><td>期中第 8、10、11 份；期末第 14、19、23、29、30、32、33 份</td><td>2026-12-21</td></tr>
+            <tr><td><a href="#section-types">血清型、毒素型、基因型：「幾型幾型」怎麼背</a></td><td>不要整串背：每個病只抓「台灣／最常見是哪型」「疫苗用哪型」兩件事；再記住型別重要是因為「型與型之間有沒有交叉保護」。</td><td>期末第 19、21、22、24、26–30、33 份</td><td>2026-12-21</td></tr>
+            <tr><td><a href="#section-gram">細菌的三個基本特徵：革蘭氏陽性／陰性、產芽孢、厭氧</a></td><td>革蘭氏看細胞壁構造（決定染色、MacConkey、內毒素、penicillin）；芽孢是耐環境的休眠型態（梭菌病是「環境病」）；厭氧決定它在哪裡長、怎麼採檢。</td><td>期末第 23–31、33 份（所有細菌病）</td><td>2026-12-21</td></tr>
+            <tr><td><a href="#section-tests">鑑定與檢驗試驗：每個試驗到底在看什麼</a></td><td>試驗分五類：看染色長相、看長在什麼培養基、看會做什麼化學反應（生化）、看抗體或抗原（血清學）、看核酸（PCR）；每個試驗都在回答一個「是或不是」的問題。</td><td>期末第 17–33 份（所有細菌病、病毒分離、抗體判讀）</td><td>2026-12-21</td></tr>
+            <tr><td><a href="#section-maternal">移行抗體（母源抗體）：什麼是、為什麼疫苗要等它掉</a></td><td>移行抗體是母雞經蛋傳給小雞的抗體，幫小雞擋感染，卻也會把活毒疫苗中和掉；它每 4 天減半，所以疫苗要打在「母源抗體掉下去、又還沒空窗太久」的時間。</td><td>期末第 11、16、17、18、19、21 份；期中第 10 份；第 35、36 份</td><td>2026-12-21</td></tr>
+            <tr><td><a href="#section-serum">血清、血漿與採血管：差在哪、為什麼要加抗凝劑</a></td><td>血清＝血液凝固後流出的液體（沒有纖維蛋白）；血漿＝加了抗凝劑、沒凝固的液體（有纖維蛋白）；抗凝劑多半是抓走血鈣讓凝固停住，所以管子的添加物決定能做什麼檢驗。</td><td>期末第 34 份（現場調查）；第 18、17 份（抗體判讀）；第 32 份（球蟲、白冠病血液抹片）；延伸：小動物心臟標記（補充）</td><td>2026-12-21</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>其他跨章節的整理頁</h3>
+      <ul>
+        <li><a href="期末統整.html">期末統整</a>：一頁總表、症狀反查、集合題（垂直傳播、人畜共通……）、數字速背。</li>
+        <li><a href="疫苗與防治概念.html">疫苗與防治概念</a>：活毒與死毒、先活後死、接種計畫怎麼看、每個病為什麼這樣防。</li>
+        <li><a href="器官病變地圖.html">器官病變地圖</a>：點雞的部位看哪些病、什麼病變；或點病看它打哪些部位。</li>
+      </ul>
+      <div class="alert alert-warn"><div class="alert-label">注意</div><p>內容以本學期講義筆記為準並附連結；講義沒寫、我把幾件事串起來的地方標「推測」。考試範圍以老師上課為準。</p></div>
+
+      <footer class="note-footer">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式診斷依據。</footer>
+    </div>
+
+    <div class="section" id="section-immuno">
+      <div class="section-head"><div class="section-num">2</div><h2>免疫抑制：IBD、CIA 為什麼一直出現在別的病裡</h2></div>
+      <p class="section-desc">IBD、CIA、MD 會把雞的免疫打掉，伺機型的病（葡萄球菌、梭菌、大腸桿菌、球蟲……）就趁虛而入，所以講義把它們列為「誘因」。（整理於 2026-12-21；牽涉：期中第 8、10、11 份；期末第 14、19、23、29、30、32、33 份）</p>
+
+      <div class="overview">
+        <div class="overview__title overview__title--kp">KEY POINTS</div>
+        <ol>
+          <li><strong>IBD、CIA 都是期中學過的病毒</strong>：IBD＝傳染性華氏囊病（Infectious bursal disease, IBD），CIA＝雞傳染性貧血（Chicken infectious anemia, CIA）。再加上馬立克病（Marek's disease, MD），是雞最重要的三個<strong>免疫抑制性疾病</strong>。</li>
+          <li><strong>它們本身不一定有明顯症狀</strong>：IBD 在 3 週齡以下感染沒有症狀，但 B 細胞被破壞，造成免疫抑制（<a href="week10_傳染性華氏囊病.html#section-abstract">第 10 份</a>）；CIA 很多雞場是次臨床感染（<a href="week11_雞傳染性貧血.html#section-abstract">第 11 份</a>）。</li>
+          <li><strong>免疫被打掉的後果</strong>：伺機菌壓不住、疫苗打了沒反應、病變更嚴重、反覆發生。</li>
+          <li><strong>所以期末的伺機型疾病都把它們列為誘因</strong>：葡萄球菌症、潰瘍性腸炎、壞疽性皮膚炎、雞球蟲症……。看到「伴隨、跟隨、誘因、免疫抑制」就想到這三個病。</li>
+        </ol>
+      </div>
+      <h3>三個免疫抑制病：各打哪裡<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>病</th><th>病原</th><th>打哪裡</th><th>免疫的後果</th><th>辨認特徵</th></tr></thead>
+          <tbody>
+            <tr><td><a href="week10_傳染性華氏囊病.html#section-abstract">傳染性華氏囊病<br>Infectious bursal disease, IBD（Gumboro）</a></td><td>Birnavirus（dsRNA）</td><td><strong>華氏囊</strong>未成熟的 <strong>B 細胞</strong></td><td>抗體做不出來；<strong>3 週齡以下</strong>感染 → 終生免疫抑制、其他疫苗失效</td><td>3–6 週齡急性病；華氏囊先腫大出血、後萎縮</td></tr>
+            <tr><td><a href="week11_雞傳染性貧血.html#section-abstract">雞傳染性貧血<br>Chicken infectious anemia, CIA</a></td><td>雞貧血病毒（CAV），環狀 ssDNA</td><td><strong>骨髓</strong>造血細胞＋<strong>胸腺</strong> T 細胞前驅細胞</td><td><strong>T 細胞</strong>不成熟；同時貧血、血小板少 → 出血</td><td>&lt; 2 週齡嚴重；PCV ≤ 27%、骨髓變黃、胸腺萎縮、藍翅病</td></tr>
+            <tr><td><a href="week08_馬立克病.html#section-abstract">馬立克病<br>Marek's disease, MD</a></td><td>疱疹病毒（Gallid alphaherpesvirus 2）</td><td>早期溶細胞期感染 <strong>B 細胞</strong>（華氏囊、胸腺、脾臟），之後 T 細胞轉形</td><td>MDV 是重要的免疫抑制病原；之後長 T 細胞淋巴瘤</td><td>神經腫大、腿翅麻痺、內臟淋巴瘤</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>口語化地說：<strong>IBD 打 B 細胞（抗體）</strong>，<strong>CIA 打 T 細胞與造血</strong>，<strong>MD 兩邊都打、還會長腫瘤</strong>。三個病都是小雞越早感染越糟，所以都靠種雞免疫給移行抗體或 1 日齡接種來保護（<a href="week11_雞傳染性貧血.html#section-control">CIA 疫苗打種雞</a>；<a href="week10_傳染性華氏囊病.html#section-vaccine">IBD 疫苗時機</a>；<a href="week08_馬立克病.html#section-vaccine">MD 1 日齡接種</a>）。</p>
+      <h3>為什麼免疫抑制會讓「別的病」發生<span class="lv lv-know">理解</span></h3>
+      <p>期末很多病原平常就在雞的環境或身上（皮膚的葡萄球菌、腸道的大腸桿菌與梭菌、墊料裡的球蟲卵囊），不是吃到就發病。發病需要「宿主這邊出問題」，講義列的誘因可以分成三類：</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>誘因類型</th><th>例子</th><th>怎麼幫了病原</th></tr></thead>
+          <tbody>
+            <tr><td><strong>免疫抑制</strong></td><td>IBD、CIA、MD；黃麴毒素中毒；緊迫（皮質固醇上升）</td><td>壓不住伺機菌；疫苗打了沒反應</td></tr>
+            <tr><td><strong>黏膜或皮膚屏障破損</strong></td><td>球蟲把腸黏膜弄破；斷喙剪趾、注射、外傷；肚臍沒閉合</td><td>病原有入口；腸道環境改變，梭菌更容易繁殖</td></tr>
+            <tr><td><strong>環境與管理</strong></td><td>墊料潮濕、擁擠、通風差、氨氣</td><td>病原量增加、黏膜受刺激、雞更緊迫</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>真實病例常常三類同時存在。例如 IBD 讓雞免疫變差 → 球蟲更嚴重 → 腸黏膜破損 → 壞死性腸炎或潰瘍性腸炎跟著發生（推測：講義是分別列出誘因，這條連鎖是把它們串起來）。</p>
+      <h3>期末哪些病把它們列為誘因<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>病</th><th>講義寫法</th><th>筆記位置</th></tr></thead>
+          <tbody>
+            <tr><td>葡萄球菌症</td><td>免疫器官功能受損／免疫抑制：<strong>IBD、CIA、MD</strong>（加上傷口、肚臍閉鎖不全等屏障缺口）</td><td><a href="week23_葡萄球菌感染症.html#section-trans">第 23 份：傳播</a></td></tr>
+            <tr><td>潰瘍性腸炎（鵪鶉病）</td><td>雞的爆發常伴隨或跟隨<strong>球蟲病、CIA、IBD 或緊迫</strong></td><td><a href="week30_梭菌感染症.html#section-ue">第 30 份：潰瘍性腸炎</a></td></tr>
+            <tr><td>壞疽性皮膚炎</td><td>常被認為是<strong>免疫抑制後</strong>引起的疾病；不改善免疫抑制與環境會反覆發生</td><td><a href="week30_梭菌感染症.html#section-gd">第 30 份：壞疽性皮膚炎</a></td></tr>
+            <tr><td>壞死性腸炎</td><td>與<strong>球蟲</strong>有關、高纖飼料（屏障與腸道環境）</td><td><a href="week30_梭菌感染症.html#section-ne">第 30 份：壞死性腸炎</a></td></tr>
+            <tr><td>雞球蟲症</td><td>誘因：墊料潮濕、<strong>免疫抑制疾病 IBD、CIA</strong></td><td><a href="week32_原蟲感染症.html#section-coclesion">第 32 份：球蟲病變</a></td></tr>
+            <tr><td>大腸桿菌症</td><td>宿主易感性比細菌毒力重要：屏障破壞、<strong>免疫抑制</strong>、過量暴露、緊迫</td><td><a href="week29_大腸桿菌症.html#section-host">第 29 份：宿主</a></td></tr>
+            <tr><td>禽間質肺病毒</td><td>惡化因子：氨氣、灰塵、擁擠、MG、<em>E. coli</em>、<strong>免疫抑制</strong></td><td><a href="week19_禽間質肺病毒感染症.html#section-disease">第 19 份：疾病</a></td></tr>
+            <tr><td>家禽披衣菌症</td><td>列在誘發因子中：<strong>免疫抑制疾病</strong></td><td><a href="week33_禽披衣菌病.html#section-trans">第 33 份：傳播</a></td></tr>
+            <tr><td>黃麴毒素中毒（反過來）</td><td>它本身<strong>造成</strong>免疫抑制 → 要重新評估疫苗計畫</td><td><a href="week14_非傳染性疾病.html#section-aflales">第 14 份：黃麴毒素</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>期中也有一條相關的：CIA 的年齡抵抗性（3–6 週齡後）會被 <strong>IBD、MD、Reo 延遲</strong>，也就是免疫抑制病會互相加重（<a href="week11_雞傳染性貧血.html#section-abstract">第 11 份</a>）。</p>
+      <h3>國考怎麼考<span class="lv lv-must">必考</span></h3>
+      <div class="alert alert-info"><div class="alert-label">國考</div>
+        <p>105 年第二次第 35 題：雞隻罹患下列何項疾病<strong>不會直接造成免疫抑制</strong>？(A) 馬立克病 (B) 禽痘 (C) 傳染性華氏囊病 (D) 雞傳染性貧血 → 答 <strong>(B) 禽痘</strong>。其他三個正好就是這節的三個免疫抑制病（見 <a href="week20_禽痘.html#section-diphtheritic">第 20 份禽痘</a> 的國考整理）。</p>
+      </div>
+      <p>可能的考法（推測）：「下列何者是某病的誘因／常併發」選 IBD、CIA、MD、球蟲；「某場疫苗反應差、伺機感染反覆」問最可能的根本原因；比較 IBD 與 CIA 打的細胞。</p>
+      <h3>練習題</h3>
+      <div class="quiz-item">
+        <div class="quiz-q">1. （國考 105-2 第 35 題）雞隻罹患下列何項疾病不會直接造成免疫抑制？</div>
+        <ul class="quiz-options"><li>(A) 馬立克病</li><li>(B) 禽痘</li><li>(C) 傳染性華氏囊病</li><li>(D) 雞傳染性貧血</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：禽痘是痘病毒造成的皮膚型與白喉型病灶，不是以免疫器官為目標的病，不會直接造成免疫抑制。(A) 錯：MDV 是重要的免疫抑制病原，早期溶細胞期破壞華氏囊、胸腺、脾臟的淋巴球（<a href="week08_馬立克病.html#section-abstract">第 8 份</a>）。(C) 錯：IBD 破壞華氏囊 B 細胞，3 週齡以下感染造成終生免疫抑制（<a href="week10_傳染性華氏囊病.html#section-abstract">第 10 份</a>）。(D) 錯：CIA 破壞骨髓造血細胞與胸腺 T 細胞前驅細胞，造成貧血與免疫抑制（<a href="week11_雞傳染性貧血.html#section-abstract">第 11 份</a>）。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">2. （自編）某白肉雞場的小雞在 2 週齡左右曾經感染 IBD，當時沒有明顯症狀；之後這批雞葡萄球菌關節炎與壞疽性皮膚炎反覆發生，ND 疫苗抗體也偏低。最可能的根本原因是？</div>
+        <ul class="quiz-options"><li>(A) 葡萄球菌的毒力突然增強</li><li>(B) 早期 IBD 破壞華氏囊 B 細胞，造成免疫抑制</li><li>(C) 墊料太乾燥</li><li>(D) ND 疫苗接種劑量過多</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：3 週齡以下感染 IBD 不一定有症狀，但 B 細胞被破壞，造成免疫抑制，其他疫苗失效、二次感染增加（<a href="week10_傳染性華氏囊病.html#section-abstract">第 10 份</a>）；葡萄球菌症與壞疽性皮膚炎都把免疫抑制列為誘因（<a href="week23_葡萄球菌感染症.html#section-trans">第 23 份</a>、<a href="week30_梭菌感染症.html#section-gd">第 30 份</a>）。(A) 錯：葡萄球菌是皮膚黏膜正常菌叢，講義強調的是宿主屏障與免疫，不是細菌毒力改變。(C) 錯：講義列的環境誘因是墊料<strong>潮濕</strong>、環境差、擁擠，不是太乾。(D) 錯：劑量過多不會讓抗體偏低，也解釋不了伺機感染反覆。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">3. （自編）關於 IBD 與 CIA 的比較，下列何者錯誤？</div>
+        <ul class="quiz-options"><li>(A) CIA 破壞骨髓造血細胞與胸腺 T 細胞前驅細胞</li><li>(B) IBD 破壞華氏囊未成熟的 B 細胞</li><li>(C) CIA 疫苗主要打種雞，讓小雞得到移行抗體</li><li>(D) 兩者都只有在出現臨床症狀的雞才會造成免疫抑制</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(D)</div><p class="quiz-explain">(D) 錯誤（本題答案）：IBD 在 3 週齡以下感染沒有症狀，但仍造成免疫抑制；CIA 很多雞場是次臨床感染，雞看起來正常但吃不胖、加重其他疾病（<a href="week10_傳染性華氏囊病.html#section-abstract">第 10 份</a>、<a href="week11_雞傳染性貧血.html#section-abstract">第 11 份</a>）。(A) 正確：CIA 的標的細胞（<a href="week11_雞傳染性貧血.html#section-pathogenesis">第 11 份致病機轉</a>）。(B) 正確：IBD 的標的細胞（<a href="week10_傳染性華氏囊病.html#section-pathogenesis">第 10 份致病機轉</a>）。(C) 正確：CIA 減毒活毒打種雞（8 週齡至開產前 4 週），不打小雞（<a href="week11_雞傳染性貧血.html#section-control">第 11 份防治</a>）。</p></details>
+      </div>
+
+      <footer class="note-footer">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式診斷依據。</footer>
+    </div>
+
+    <div class="section" id="section-types">
+      <div class="section-head"><div class="section-num">3</div><h2>血清型、毒素型、基因型：「幾型幾型」怎麼背</h2></div>
+      <p class="section-desc">不要整串背：每個病只抓「台灣／最常見是哪型」「疫苗用哪型」兩件事；再記住型別重要是因為「型與型之間有沒有交叉保護」。（整理於 2026-12-21；牽涉：期末第 19、21、22、24、26–30、33 份）</p>
+
+      <div class="overview">
+        <div class="overview__title overview__title--kp">KEY POINTS</div>
+        <ol>
+          <li><strong>三個名詞一句話</strong>：<strong>血清型</strong>＝抗體認得的「長相」；<strong>毒素型</strong>＝它分泌什麼毒素；<strong>基因型</strong>＝基因序列像誰（第零步有圖）。</li>
+          <li><strong>先砍掉一半</strong>：「共有幾型」（例如 RA 21 型、菌體 16 型）考得少；常考的是<strong>台灣是哪型、最常見哪型、疫苗用哪型</strong>。</li>
+          <li><strong>型別為什麼重要</strong>：型與型之間<strong>沒有交叉保護</strong>時，疫苗一定要用同型，所以講義才要列型別。傳染性鼻炎「限同血清型」、RA「幾乎無交叉保護」；反過來 aMPV 的 A、B 型交叉保護好。</li>
+          <li><strong>同一個字母在不同病代表不同東西</strong>：肉毒的 C 型是毒素型，傳染性鼻炎的 C 是 Page 血清型，披衣菌的 C 是基因型。背的時候把「病＋分型依據＋字母」綁在一起。</li>
+          <li><strong>肉毒先記一句</strong>：<strong>家禽看 C</strong>（水禽也是 C）；鳥禽敏感 A、C、E；人是 A、B、E、F。</li>
+        </ol>
+      </div>
+      <h3>第零步：血清型、毒素型、基因型到底在說什麼（圖解）<span class="lv lv-know">理解</span></h3>
+      <p>「型」就是把<strong>同一種病原再細分成幾群</strong>。三個名詞的差別只在<strong>用什麼標準分</strong>。先看一隻細菌和一顆病毒身上，各種分型分別在看哪個部位：</p>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 245" role="img" aria-label="細菌與病毒的分型位置示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#c0392b"/></marker></defs><text x="210" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">細菌（例：家禽霍亂、大腸桿菌）</text><rect x="70" y="60" width="280" height="140" rx="70" fill="#fdf0d8" stroke="#c9a26b" stroke-width="1.6" stroke-dasharray="6 4"/><path d="M338 110 C360 96 372 124 394 110 C410 100 418 112 426 104" fill="none" stroke="#7d6a55" stroke-width="2"/><path d="M338 150 C360 164 374 138 394 152 C410 162 418 150 428 158" fill="none" stroke="#7d6a55" stroke-width="2"/><rect x="100" y="85" width="220" height="90" rx="45" fill="#f1cf9a" stroke="#9c6b2f" stroke-width="2"/><path d="M320.0 130.0 L333.0 130.0" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M319.9 141.1 L332.9 144.3" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M318.0 153.2 L330.8 159.9" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M307.6 165.4 L319.1 175.6" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M282.1 172.8 L290.7 185.1" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M251.5 174.8 L256.4 187.7" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M223.4 175.0 L224.9 188.0" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M196.6 175.0 L195.1 188.0" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M168.5 174.8 L163.6 187.7" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M137.9 172.8 L129.3 185.1" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M112.4 165.4 L100.9 175.6" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M102.0 153.2 L89.2 159.9" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M100.1 141.1 L87.1 144.3" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M100.0 130.0 L87.0 130.0" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M100.1 118.9 L87.1 115.7" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M102.0 106.8 L89.2 100.1" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M112.4 94.6 L100.9 84.4" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M137.9 87.2 L129.3 74.9" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M168.5 85.2 L163.6 72.3" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M196.6 85.0 L195.1 72.0" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M223.4 85.0 L224.9 72.0" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M251.5 85.2 L256.4 72.3" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M282.1 87.2 L290.7 74.9" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M307.6 94.6 L319.1 84.4" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M318.0 106.8 L330.8 100.1" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M319.9 118.9 L332.9 115.7" stroke="#b0602a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2"/><path d="M170 130 C175 108 200 112 205 126 C210 140 232 146 240 128 C248 110 226 102 214 118 C202 134 180 150 172 140 Z" fill="none" stroke="#7a4fa0" stroke-width="2.4"/><path d="M100 130 L52 130" stroke="#c0392b" stroke-width="1.6" marker-end="url(#ar)"/><polygon points="30,106 36,112 30,118 24,112" fill="#c0392b"/><polygon points="42,134 48,140 42,146 36,140" fill="#c0392b"/><polygon points="22,144 28,150 22,156 16,150" fill="#c0392b"/><polygon points="18,118 24,124 18,130 12,124" fill="#c0392b"/><circle cx="88" cy="70" r="11" fill="#3b3029" stroke="#fff" stroke-width="1.5"/><text x="88" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">1</text><circle cx="158" cy="75" r="11" fill="#3b3029" stroke="#fff" stroke-width="1.5"/><text x="158" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">2</text><circle cx="420" cy="88" r="11" fill="#3b3029" stroke="#fff" stroke-width="1.5"/><text x="420" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">3</text><circle cx="206" cy="128" r="11" fill="#3b3029" stroke="#fff" stroke-width="1.5"/><text x="206" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">4</text><circle cx="30" cy="96" r="11" fill="#3b3029" stroke="#fff" stroke-width="1.5"/><text x="30" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">5</text><text x="640" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">有封套的病毒（例：aMPV）</text><path d="M698.0 132.0 L716.0 132.0" stroke="#c0392b" stroke-width="2.4"/><circle cx="716.0" cy="132.0" r="5" fill="#c0392b"/><path d="M693.6 154.2 L710.2 161.1" stroke="#2e6da4" stroke-width="2.4"/><polygon points="708.3,165.7 712.1,156.5 713.9,162.6" fill="#2e6da4"/><path d="M681.0 173.0 L693.7 185.7" stroke="#c0392b" stroke-width="2.4"/><circle cx="693.7" cy="185.7" r="5" fill="#c0392b"/><path d="M662.2 185.6 L669.1 202.2" stroke="#2e6da4" stroke-width="2.4"/><polygon points="664.5,204.1 673.7,200.3 670.6,205.9" fill="#2e6da4"/><path d="M640.0 190.0 L640.0 208.0" stroke="#c0392b" stroke-width="2.4"/><circle cx="640.0" cy="208.0" r="5" fill="#c0392b"/><path d="M617.8 185.6 L610.9 202.2" stroke="#2e6da4" stroke-width="2.4"/><polygon points="606.3,200.3 615.5,204.1 609.4,205.9" fill="#2e6da4"/><path d="M599.0 173.0 L586.3 185.7" stroke="#c0392b" stroke-width="2.4"/><circle cx="586.3" cy="185.7" r="5" fill="#c0392b"/><path d="M586.4 154.2 L569.8 161.1" stroke="#2e6da4" stroke-width="2.4"/><polygon points="567.9,156.5 571.7,165.7 566.1,162.6" fill="#2e6da4"/><path d="M582.0 132.0 L564.0 132.0" stroke="#c0392b" stroke-width="2.4"/><circle cx="564.0" cy="132.0" r="5" fill="#c0392b"/><path d="M586.4 109.8 L569.8 102.9" stroke="#2e6da4" stroke-width="2.4"/><polygon points="571.7,98.3 567.9,107.5 566.1,101.4" fill="#2e6da4"/><path d="M599.0 91.0 L586.3 78.3" stroke="#c0392b" stroke-width="2.4"/><circle cx="586.3" cy="78.3" r="5" fill="#c0392b"/><path d="M617.8 78.4 L610.9 61.8" stroke="#2e6da4" stroke-width="2.4"/><polygon points="615.5,59.9 606.3,63.7 609.4,58.1" fill="#2e6da4"/><path d="M640.0 74.0 L640.0 56.0" stroke="#c0392b" stroke-width="2.4"/><circle cx="640.0" cy="56.0" r="5" fill="#c0392b"/><path d="M662.2 78.4 L669.1 61.8" stroke="#2e6da4" stroke-width="2.4"/><polygon points="673.7,63.7 664.5,59.9 670.6,58.1" fill="#2e6da4"/><path d="M681.0 91.0 L693.7 78.3" stroke="#c0392b" stroke-width="2.4"/><circle cx="693.7" cy="78.3" r="5" fill="#c0392b"/><path d="M693.6 109.8 L710.2 102.9" stroke="#2e6da4" stroke-width="2.4"/><polygon points="712.1,107.5 708.3,98.3 713.9,101.4" fill="#2e6da4"/><circle cx="640" cy="132" r="58" fill="#e8eef7" stroke="#5b7fa6" stroke-width="2.4"/><path d="M610 130 C618 112 636 116 640 130 C644 144 662 150 670 134 C676 120 662 112 654 122" fill="none" stroke="#7a4fa0" stroke-width="2.4"/><circle cx="722" cy="82" r="11" fill="#3b3029" stroke="#fff" stroke-width="1.5"/><text x="722" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">6</text><circle cx="640" cy="158" r="11" fill="#3b3029" stroke="#fff" stroke-width="1.5"/><text x="640" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">7</text><text x="560" y="230" font-size="12" fill="#c0392b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">● G 附著蛋白</text><text x="660" y="230" font-size="12" fill="#2e6da4" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">▲ F 融合蛋白</text></svg><figcaption>圖 1　分型看的位置（示意圖）。編號對照下表。</figcaption></figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>編號</th><th>看哪裡</th><th>叫什麼型</th><th>期末例子</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>莢膜</strong>（菌體外面那層黏黏的多醣）</td><td>莢膜型</td><td>家禽霍亂莢膜 <strong>A</strong>、B、D、E、F</td></tr>
+            <tr><td>2</td><td><strong>細胞壁上的 O 抗原</strong>（脂多醣伸出來的糖鏈）</td><td>菌體型／血清群</td><td>家禽霍亂菌體 1–16（台灣 1:<strong>A</strong> 就是「菌體 1、莢膜 A」）；大腸桿菌 <strong>O78</strong>:K80（O＝菌體、K＝莢膜）；沙門氏菌 B、C、D 群（補充：群是依 O 抗原分）</td></tr>
+            <tr><td>3</td><td><strong>鞭毛</strong>的 H 抗原</td><td>（補充）</td><td>沙門氏菌細分血清型時也看 H 抗原；期末講義沒有考</td></tr>
+            <tr><td>4</td><td><strong>染色體 DNA</strong></td><td>基因型</td><td>家禽披衣菌症的基因型 A–D</td></tr>
+            <tr><td>5</td><td><strong>分泌到外面的毒素</strong></td><td>毒素型</td><td>肉毒 <strong>C</strong> 型；產氣莢膜梭菌 type A、C、G</td></tr>
+            <tr><td>6</td><td><strong>病毒的表面蛋白</strong></td><td>亞型／血清型</td><td>aMPV 依 G、F 蛋白分 A–D（台灣 B）；期中的禽流感 H1–H16、N1–N9 也是</td></tr>
+            <tr><td>7</td><td><strong>病毒的核酸</strong></td><td>基因型</td><td>用定序分群（概念同 4）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>三個名詞比較</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>名詞</th><th>用什麼分</th><th>實驗室怎麼分</th><th>期末例子</th><th>跟疫苗、治療的關係</th></tr></thead>
+          <tbody>
+            <tr><td><strong>血清型</strong><br>serotype</td><td>表面抗原的「長相」：<strong>抗體認不認得</strong></td><td>拿一組已知的抗血清去做凝集、血球凝集抑制（HI）或中和，哪一支有反應就是哪一型</td><td>傳染性鼻炎 Page A、B、C；RA 21 型；家禽霍亂莢膜＋菌體；大腸桿菌 O 群；aMPV 亞型</td><td><strong>直接決定疫苗能不能保護</strong>：抗體認不得別型 → 沒有交叉保護</td></tr>
+            <tr><td><strong>毒素型</strong><br>toxinotype</td><td>它<strong>分泌哪些毒素</strong>，或毒素本身是哪一型</td><td>驗毒素基因（PCR），或用抗毒素看能不能中和</td><td>產氣莢膜梭菌 type A、C、G；肉毒毒素 A–G（家禽 C）</td><td>關係到致病方式；肉毒的 A–G 其實就是「毒素的血清型」</td></tr>
+            <tr><td><strong>基因型</strong><br>genotype</td><td>某段<strong>基因的序列</strong>像誰</td><td>PCR、定序，畫親緣樹，相近的歸一群</td><td>家禽披衣菌症 A 鸚鵡、B 鴿、C 水禽、D 火雞</td><td>常用來追來源、看宿主偏好；基因型不同不一定代表抗體就認不得（補充）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>血清型：用抗體去「配」</h4>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 265" role="img" aria-label="血清型以抗體反應定義的示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><text x="140" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">A 型菌＋抗 A 抗體</text><circle cx="170" cy="118" r="36" fill="#f6e3c6" stroke="#9c6b2f" stroke-width="2"/><polygon points="211.2,120.3 217.2,131.3 205.2,131.3" fill="#9c6b2f"/><polygon points="193.2,147.0 199.2,158.0 187.2,158.0" fill="#9c6b2f"/><polygon points="161.7,153.2 167.7,164.2 155.7,164.2" fill="#9c6b2f"/><polygon points="135.0,135.2 141.0,146.2 129.0,146.2" fill="#9c6b2f"/><polygon points="128.8,103.7 134.8,114.7 122.8,114.7" fill="#9c6b2f"/><polygon points="146.8,77.0 152.8,88.0 140.8,88.0" fill="#9c6b2f"/><polygon points="178.3,70.8 184.3,81.8 172.3,81.8" fill="#9c6b2f"/><polygon points="205.0,88.8 211.0,99.8 199.0,99.8" fill="#9c6b2f"/><g transform="translate(107 110) rotate(90)"><path d="M0 0 L0 26 M0 0 L-14 -16 M0 0 L14 -16" stroke="#2e6da4" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M-19 -20 L-9 -20 L-14 -12 Z" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/><path d="M9 -20 L19 -20 L14 -12 Z" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/></g><text x="140" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">✓ 抗體卡上去</text><text x="140" y="222" text-anchor="middle" font-size="12.5" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">凝集、中和 → 有保護</text><text x="410" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">C 型菌＋抗 A 抗體</text><circle cx="440" cy="118" r="36" fill="#f6e3c6" stroke="#9c6b2f" stroke-width="2"/><rect x="476.2" y="121.3" width="10" height="10" fill="#9c6b2f"/><rect x="458.2" y="148.0" width="10" height="10" fill="#9c6b2f"/><rect x="426.7" y="154.2" width="10" height="10" fill="#9c6b2f"/><rect x="400.0" y="136.2" width="10" height="10" fill="#9c6b2f"/><rect x="393.8" y="104.7" width="10" height="10" fill="#9c6b2f"/><rect x="411.8" y="78.0" width="10" height="10" fill="#9c6b2f"/><rect x="443.3" y="71.8" width="10" height="10" fill="#9c6b2f"/><rect x="470.0" y="89.8" width="10" height="10" fill="#9c6b2f"/><g transform="translate(348 110) rotate(90)"><path d="M0 0 L0 26 M0 0 L-14 -16 M0 0 L14 -16" stroke="#2e6da4" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M-19 -20 L-9 -20 L-14 -12 Z" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/><path d="M9 -20 L19 -20 L14 -12 Z" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/></g><text x="385" y="96" text-anchor="middle" font-size="18" font-weight="700" fill="#c62828" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">✗</text><text x="410" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#c62828" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">✗ 形狀不合</text><text x="410" y="222" text-anchor="middle" font-size="12.5" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">不反應 → 沒有交叉保護</text><text x="680" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">aMPV A、B 型＋抗 A 抗體</text><circle cx="710" cy="118" r="36" fill="#f6e3c6" stroke="#9c6b2f" stroke-width="2"/><path d="M751.2 120.3 Q759.2 132.3 751.2 131.3 Q743.2 132.3 751.2 120.3 Z" fill="#9c6b2f"/><path d="M733.2 147.0 Q741.2 159.0 733.2 158.0 Q725.2 159.0 733.2 147.0 Z" fill="#9c6b2f"/><path d="M701.7 153.2 Q709.7 165.2 701.7 164.2 Q693.7 165.2 701.7 153.2 Z" fill="#9c6b2f"/><path d="M675.0 135.2 Q683.0 147.2 675.0 146.2 Q667.0 147.2 675.0 135.2 Z" fill="#9c6b2f"/><path d="M668.8 103.7 Q676.8 115.7 668.8 114.7 Q660.8 115.7 668.8 103.7 Z" fill="#9c6b2f"/><path d="M686.8 77.0 Q694.8 89.0 686.8 88.0 Q678.8 89.0 686.8 77.0 Z" fill="#9c6b2f"/><path d="M718.3 70.8 Q726.3 82.8 718.3 81.8 Q710.3 82.8 718.3 70.8 Z" fill="#9c6b2f"/><path d="M745.0 88.8 Q753.0 100.8 745.0 99.8 Q737.0 100.8 745.0 88.8 Z" fill="#9c6b2f"/><g transform="translate(647 110) rotate(90)"><path d="M0 0 L0 26 M0 0 L-14 -16 M0 0 L14 -16" stroke="#2e6da4" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M-19 -20 L-9 -20 L-14 -12 Z" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/><path d="M9 -20 L19 -20 L14 -12 Z" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/></g><text x="680" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">✓ 形狀相近也卡得上</text><text x="680" y="222" text-anchor="middle" font-size="12.5" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">交叉保護（aMPV A、B）</text><text x="410" y="252" text-anchor="middle" font-size="12" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">藍色 Y 字＝抗體（抗血清）；菌表面的小形狀＝抗原。實驗室用一組已知的抗血清去試，哪一支有反應，就叫哪一型。</text></svg><figcaption>圖 2　血清型的定義方式（示意圖）。抗體的結合位跟抗原形狀要合；合不起來就是不同血清型，疫苗打 A 型保護不了 C 型。</figcaption></figure>
+      <p>所以講義寫「傳染性鼻炎疫苗限同血清型」「RA 幾乎無交叉保護」，意思都是：<strong>抗 A 的抗體卡不上別型的抗原</strong>。反過來 aMPV 的 A、B 型抗原長得像，抗體兩邊都卡得上，所以交叉保護好。</p>
+      <h4>毒素型：看它分泌什麼毒素</h4>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 275" role="img" aria-label="毒素型示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8c7763"/></marker></defs><text x="250" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">產氣莢膜梭菌：看「分泌哪幾種毒素」</text><rect x="40" y="54" width="110" height="32" rx="16" fill="#f1cf9a" stroke="#9c6b2f" stroke-width="2"/><text x="95" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">type A</text><path d="M152 70 L200 70" stroke="#8c7763" stroke-width="1.6" marker-end="url(#ar2)"/><circle cx="222" cy="70" r="10" fill="#e67e22"/><text x="222" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">α</text><rect x="40" y="124" width="110" height="32" rx="16" fill="#f1cf9a" stroke="#9c6b2f" stroke-width="2"/><text x="95" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">type C</text><path d="M152 140 L200 140" stroke="#8c7763" stroke-width="1.6" marker-end="url(#ar2)"/><circle cx="222" cy="140" r="10" fill="#e67e22"/><text x="222" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">α</text><polygon points="256,128 268,140 256,152 244,140" fill="#8e44ad"/><text x="256" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">β</text><rect x="40" y="194" width="110" height="32" rx="16" fill="#f1cf9a" stroke="#9c6b2f" stroke-width="2"/><text x="95" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">type G</text><path d="M152 210 L200 210" stroke="#8c7763" stroke-width="1.6" marker-end="url(#ar2)"/><circle cx="222" cy="210" r="10" fill="#e67e22"/><text x="222" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">α</text><circle cx="256" cy="210" r="11" fill="none" stroke="#2e7d32" stroke-width="5"/><text x="284" y="214" font-size="11" font-weight="700" fill="#2e7d32" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">NetB</text><text x="250" y="262" text-anchor="middle" font-size="12" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">同一種菌，依帶哪些毒素基因分 A、C、G…（每型都有 α，差在多出來的那個）</text><text x="640" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">肉毒梭菌：看「毒素本身」是哪一型</text><rect x="520" y="54" width="110" height="32" rx="16" fill="#f1cf9a" stroke="#9c6b2f" stroke-width="2"/><text x="575" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">C. botulinum</text><path d="M632 70 L680 70" stroke="#8c7763" stroke-width="1.6" marker-end="url(#ar2)"/><rect x="690" y="56" width="44" height="28" rx="6" fill="#c0392b"/><text x="712" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">C</text><text x="750" y="75" font-size="12" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">BoNT/C</text><g transform="translate(690 150) rotate(0)"><path d="M0 0 L0 26 M0 0 L-14 -16 M0 0 L14 -16" stroke="#2e6da4" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="-19" y="-25" width="10" height="9" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/><rect x="9" y="-25" width="10" height="9" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/></g><text x="560" y="140" font-size="12.5" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">抗 C 抗毒素</text><text x="560" y="158" font-size="12.5" fill="#2e7d32" font-weight="700" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">→ 中和 C 型毒素</text><text x="560" y="182" font-size="12.5" fill="#c62828" font-weight="700" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">→ 中和不了 A、E 型</text><text x="640" y="232" text-anchor="middle" font-size="12" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">A–G 是「毒素的血清型」：用哪一型抗毒素能中和來分</text><text x="640" y="252" text-anchor="middle" font-size="12" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">（講義：BoNT 傳統分血清型 A 到 G）</text><line x1="470" y1="44" x2="470" y2="250" stroke="#d8cbb8" stroke-dasharray="4 4"/></svg><figcaption>圖 3　兩種梭菌的「型」意思不一樣（示意圖）。左：產氣莢膜梭菌依帶哪些毒素分型（補充：新分類每型都有 α 毒素）；右：肉毒梭菌依毒素本身能被哪一型抗毒素中和分型。</figcaption></figure>
+      <h4>基因型：讀序列、看像誰</h4>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 250" role="img" aria-label="基因型示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><text x="250" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">把同一段基因定序，逐字比較</text><text x="20" y="67" font-size="12.5" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">分離株 1</text><rect x="92" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="102" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="114" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="124" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="136" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="146" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="158" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="168" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="180" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="190" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="202" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="212" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="224" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="234" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="246" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="256" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="268" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="278" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="290" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="300" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="312" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="322" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="334" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="344" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="356" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="366" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="378" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="388" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="400" y="50" width="20" height="22" rx="3" fill="#efe8dc"/><text x="410" y="66" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><text x="20" y="101" font-size="12.5" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">分離株 2</text><rect x="92" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="102" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="114" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="124" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="136" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="146" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="158" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="168" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="180" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="190" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="202" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="212" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="224" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="234" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="246" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="256" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="268" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="278" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="290" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="300" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="312" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="322" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="334" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="344" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="356" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="366" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="378" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="388" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="400" y="84" width="20" height="22" rx="3" fill="#efe8dc"/><text x="410" y="100" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><text x="20" y="135" font-size="12.5" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">分離株 3</text><rect x="92" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="102" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="114" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="124" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="136" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="146" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="158" y="118" width="20" height="22" rx="3" fill="#f6c6c0"/><text x="168" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#c0392b">T</text><rect x="180" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="190" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="202" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="212" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="224" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="234" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="246" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="256" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="268" y="118" width="20" height="22" rx="3" fill="#f6c6c0"/><text x="278" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#c0392b">C</text><rect x="290" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="300" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="312" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="322" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="334" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="344" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="356" y="118" width="20" height="22" rx="3" fill="#f6c6c0"/><text x="366" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#c0392b">G</text><rect x="378" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="388" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="400" y="118" width="20" height="22" rx="3" fill="#efe8dc"/><text x="410" y="134" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><text x="20" y="169" font-size="12.5" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">分離株 4</text><rect x="92" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="102" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="114" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="124" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="136" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="146" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="158" y="152" width="20" height="22" rx="3" fill="#f6c6c0"/><text x="168" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#c0392b">T</text><rect x="180" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="190" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="202" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="212" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="224" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="234" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="246" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="256" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><rect x="268" y="152" width="20" height="22" rx="3" fill="#f6c6c0"/><text x="278" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#c0392b">C</text><rect x="290" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="300" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="312" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="322" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">T</text><rect x="334" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="344" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">C</text><rect x="356" y="152" width="20" height="22" rx="3" fill="#f6c6c0"/><text x="366" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="#c0392b">G</text><rect x="378" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="388" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">A</text><rect x="400" y="152" width="20" height="22" rx="3" fill="#efe8dc"/><text x="410" y="168" text-anchor="middle" font-size="12.5" font-family="ui-monospace,Menlo,monospace" font-weight="400" fill="#4a3b2f">G</text><text x="250" y="210" text-anchor="middle" font-size="12" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">序列相似的歸成同一群 → 1、2 一群，3、4 另一群（紅字＝不同的鹼基）</text><text x="640" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">再畫成親緣樹：每一群＝一個基因型</text><path d="M520 122 L560 122 M560 82 L560 162 M560 82 L600 82 M560 162 L600 162 M600 62 L600 102 M600 142 L600 182" stroke="#8c7763" stroke-width="2" fill="none"/><path d="M600 62 L650 62" stroke="#8c7763" stroke-width="2"/><rect x="652" y="49" width="26" height="26" rx="5" fill="#b9770e"/><text x="665" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">A</text><text x="688" y="67" font-size="13" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">基因型 A：主要在鸚鵡</text><path d="M600 102 L650 102" stroke="#8c7763" stroke-width="2"/><rect x="652" y="89" width="26" height="26" rx="5" fill="#b9770e"/><text x="665" y="107" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">B</text><text x="688" y="107" font-size="13" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">基因型 B：主要在鴿</text><path d="M600 142 L650 142" stroke="#8c7763" stroke-width="2"/><rect x="652" y="129" width="26" height="26" rx="5" fill="#b9770e"/><text x="665" y="147" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">C</text><text x="688" y="147" font-size="13" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">基因型 C：主要在水禽</text><path d="M600 182 L650 182" stroke="#8c7763" stroke-width="2"/><rect x="652" y="169" width="26" height="26" rx="5" fill="#b9770e"/><text x="665" y="187" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">D</text><text x="688" y="187" font-size="13" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">基因型 D：主要在火雞</text><text x="640" y="230" text-anchor="middle" font-size="12" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">例：家禽披衣菌症 <tspan font-style="italic">C. psittaci</tspan> 的基因型 A–D</text><line x1="470" y1="44" x2="470" y2="240" stroke="#d8cbb8" stroke-dasharray="4 4"/></svg><figcaption>圖 4　基因型的做法（示意圖；序列是虛構的示範）。右邊的分群以家禽披衣菌症的基因型 A–D 為例。</figcaption></figure>
+      <h4>跟病毒的受體有關嗎？</h4>
+      <p><strong>不是用受體來分型</strong>，但兩者有關：病毒用<strong>表面蛋白</strong>去抓細胞上的<strong>受體</strong>才能進入細胞；抗體如果剛好蓋住這個表面蛋白，病毒就抓不到受體，這就是<strong>中和</strong>。中和抗體瞄準的正是這些表面蛋白，所以表面蛋白的「長相」（血清型、亞型）一不同，疫苗產生的抗體就蓋不住。</p>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 275" role="img" aria-label="受體與中和抗體示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><text x="210" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">① 病毒表面蛋白抓住細胞受體 → 進入細胞</text><text x="620" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">② 抗體蓋住表面蛋白 → 抓不到受體（中和）</text><path d="M30 200 L390 200" stroke="#a6826a" stroke-width="6"/><rect x="30" y="203" width="360" height="40" fill="#f6e3c6"/><text x="210" y="230" text-anchor="middle" font-size="12" fill="#7a5a3a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">宿主細胞</text><path d="M70 200 L70 182 M62 174 Q70 190 78 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M130 200 L130 182 M122 174 Q130 190 138 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M190 200 L190 182 M182 174 Q190 190 198 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M250 200 L250 182 M242 174 Q250 190 258 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M310 200 L310 182 M302 174 Q310 190 318 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M370 200 L370 182 M362 174 Q370 190 378 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="190" cy="100" r="36" fill="#e8eef7" stroke="#5b7fa6" stroke-width="2.2"/><path d="M207.3 131.6 L214.9 145.6" stroke="#c0392b" stroke-width="2.6"/><circle cx="214.9" cy="145.6" r="5" fill="#c0392b"/><path d="M190.0 136.0 L190.0 152.0" stroke="#c0392b" stroke-width="2.6"/><circle cx="190.0" cy="152.0" r="5" fill="#c0392b"/><path d="M172.7 131.6 L165.1 145.6" stroke="#c0392b" stroke-width="2.6"/><circle cx="165.1" cy="145.6" r="5" fill="#c0392b"/><path d="M190.0 64.0 L190.0 48.0" stroke="#c0392b" stroke-width="2.6"/><circle cx="190.0" cy="48.0" r="5" fill="#c0392b"/><path d="M224.4 110.6 L239.7 115.4" stroke="#c0392b" stroke-width="2.6"/><circle cx="239.7" cy="115.4" r="5" fill="#c0392b"/><path d="M155.6 110.6 L140.3 115.4" stroke="#c0392b" stroke-width="2.6"/><circle cx="140.3" cy="115.4" r="5" fill="#c0392b"/><path d="M190 152 L190 172" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M440 200 L800 200" stroke="#a6826a" stroke-width="6"/><rect x="440" y="203" width="360" height="40" fill="#f6e3c6"/><text x="620" y="230" text-anchor="middle" font-size="12" fill="#7a5a3a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">宿主細胞</text><path d="M480 200 L480 182 M472 174 Q480 190 488 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M540 200 L540 182 M532 174 Q540 190 548 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M600 200 L600 182 M592 174 Q600 190 608 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M660 200 L660 182 M652 174 Q660 190 668 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M720 200 L720 182 M712 174 Q720 190 728 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M780 200 L780 182 M772 174 Q780 190 788 174" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="600" cy="100" r="36" fill="#e8eef7" stroke="#5b7fa6" stroke-width="2.2"/><path d="M617.3 131.6 L624.9 145.6" stroke="#c0392b" stroke-width="2.6"/><circle cx="624.9" cy="145.6" r="5" fill="#c0392b"/><path d="M600.0 136.0 L600.0 152.0" stroke="#c0392b" stroke-width="2.6"/><circle cx="600.0" cy="152.0" r="5" fill="#c0392b"/><path d="M582.7 131.6 L575.1 145.6" stroke="#c0392b" stroke-width="2.6"/><circle cx="575.1" cy="145.6" r="5" fill="#c0392b"/><path d="M600.0 64.0 L600.0 48.0" stroke="#c0392b" stroke-width="2.6"/><circle cx="600.0" cy="48.0" r="5" fill="#c0392b"/><path d="M634.4 110.6 L649.7 115.4" stroke="#c0392b" stroke-width="2.6"/><circle cx="649.7" cy="115.4" r="5" fill="#c0392b"/><path d="M565.6 110.6 L550.3 115.4" stroke="#c0392b" stroke-width="2.6"/><circle cx="550.3" cy="115.4" r="5" fill="#c0392b"/><g transform="translate(600 168) rotate(0)"><path d="M0 0 L0 26 M0 0 L-14 -16 M0 0 L14 -16" stroke="#2e6da4" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M-19 -20 L-9 -20 L-14 -12 Z" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/><path d="M9 -20 L19 -20 L14 -12 Z" fill="#fbf8f2" stroke="#2e6da4" stroke-width="2"/></g><text x="634" y="186" font-size="16" font-weight="700" fill="#c62828" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">✗</text><text x="410" y="262" text-anchor="middle" font-size="12" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">紅色＝病毒表面蛋白（例：禽流感 HA、aMPV 的 G）；綠色＝細胞受體；藍色 Y＝抗體</text><line x1="410" y1="44" x2="410" y2="245" stroke="#d8cbb8" stroke-dasharray="4 4"/></svg><figcaption>圖 5　受體、表面蛋白與中和抗體（示意圖）。</figcaption></figure>
+      <ul>
+        <li>禽流感的 <strong>HA</strong> 抓細胞的唾液酸受體，H 亞型就是依 HA 分（期中 <a href="week01_禽流感.html#section-proteins">第 1 份：HA 與 NA</a>）。</li>
+        <li>aMPV 的 <strong>G</strong> 是附著蛋白、<strong>F</strong> 是融合蛋白，亞型 A–D 就是依 G、F 分（<a href="week19_禽間質肺病毒感染症.html#section-virus">第 19 份</a>）。</li>
+        <li>細菌也類似：傳染性鼻炎的毒力因子是 <strong>HA（黏附素）</strong>和莢膜（<a href="week28_傳染性鼻炎.html#section-etiology">第 28 份</a>）；補充：Page 血清型就是用血球凝集抑制來分的。</li>
+      </ul>
+      <h3>第一步：肉毒的型別（這張截圖的問題）<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>對象</th><th>型別</th><th>怎麼記</th></tr></thead>
+          <tbody>
+            <tr><td><strong>家禽、水禽（最主要）</strong></td><td><strong>C 型</strong></td><td>只記一個字母：家禽＝C。講義：大多數禽類病例由 <em>C. botulinum</em> type C 引起，而且沒有人類 C 型中毒與禽類爆發相關（{P("梭菌感染症", 36)}）</td></tr>
+            <tr><td>鳥禽敏感的型別</td><td>A、C、E</td><td>家禽的 C，加上人和鳥共有的 A、E（{P("梭菌感染症", 40)}）</td></tr>
+            <tr><td>人類</td><td>A、B、E、F</td><td>跟鳥重疊的是 A、E；B、F 是人才有（{P("梭菌感染症", 40)}）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>用重疊來記：人 {A、B、E、F} 和鳥 {A、C、E} 共有 A、E；<strong>B、F 只在人</strong>，<strong>C 只在鳥</strong>。所以題目說「家禽肉毒主要是 B、E、F」一定錯（112-2 第 34 題），「水禽最常是哪型」答 C（106-1 第 32 題），「鳥禽感受性最高的一組」答 A、C（108-1 第 31 題）。</p>
+      <p>同一份講義的另一組字母：<strong>壞死性腸炎</strong>的 <em>C. perfringens</em> 是 <strong>type A（α 毒素）、C（β 毒素）、G（NetB）</strong>（<a href="week30_梭菌感染症.html#section-ne">第 30 份：壞死性腸炎</a>）。這是產氣莢膜梭菌的毒素型，跟肉毒的 A–G 是兩套系統，不要混在一起。</p>
+      <h3>第二步：期末各病只抓「台灣型」與「疫苗型」<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>病</th><th>分型依據</th><th>台灣／最常見</th><th>疫苗用哪型</th><th>交叉保護</th></tr></thead>
+          <tbody>
+            <tr><td><a href="week26_家禽霍亂.html#section-etiology">家禽霍亂（FC）</a></td><td>莢膜 A、B、D、E、F；菌體 1–16</td><td><strong>台灣 1:A</strong>；莢膜 A 最常見</td><td>血清型 <strong>1、3、4</strong></td><td>講義未寫</td></tr>
+            <tr><td><a href="week27_傳染性漿膜炎.html#section-etiology">傳染性漿膜炎（RA）</a></td><td>血清型 21 型</td><td>台灣 <strong>1、2、6、10</strong></td><td><strong>1、2、5</strong> 型</td><td><strong>幾乎無交叉保護</strong></td></tr>
+            <tr><td><a href="week28_傳染性鼻炎.html#section-serotype">傳染性鼻炎（IC）</a></td><td>Page A、B、C（Page 是人名：1962 年 Page 用平板凝集分成 3 型；1990 年起改用 HI 試驗，仍依 Page 系統命名）</td><td><strong>台灣 C</strong></td><td>不活化疫苗，限同血清型</td><td><strong>限同血清型</strong></td></tr>
+            <tr><td><a href="week29_大腸桿菌症.html#section-etiology">大腸桿菌症</a></td><td>O 抗原（血清群）</td><td>常見 <strong>O1、O2、O35、O78</strong></td><td>不活化 <strong>O2:K1、O78:K80</strong></td><td>同血清群才有效</td></tr>
+            <tr><td><a href="week19_禽間質肺病毒感染症.html#section-virus">禽間質肺病毒（aMPV）</a></td><td>G、F 蛋白：A、B、C、D 亞型</td><td><strong>台灣 B 型</strong></td><td>活毒＋死毒</td><td><strong>A、B 交叉保護好</strong></td></tr>
+            <tr><td><a href="week21_水禽疾病一.html#section-dvhvirus">鴨病毒性肝炎（DVH）</a></td><td>I 型＝DHAV-1、2、3；II、III 型＝鴨星狀病毒</td><td>台灣新型 <strong>DHAV-2</strong></td><td>卵黃抗體、減毒活毒</td><td>—</td></tr>
+            <tr><td><a href="week22_水禽疾病二.html#section-parvovirus">水禽小病毒</a></td><td>GPV、MDPV（相似 80%）</td><td>台灣有 GPV、MDPV、rMDPV</td><td>台灣 GPV 活毒＋DPV 死毒</td><td><strong>鵝鴨株可交叉保護</strong></td></tr>
+            <tr><td><a href="week33_禽披衣菌病.html#section-etiology">家禽披衣菌症</a></td><td>基因型 A–D</td><td>A 鸚鵡、B 鴿、C 水禽、D 火雞</td><td>無疫苗</td><td>—</td></tr>
+            <tr><td><a href="week24_沙門氏菌感染症.html#section-etiology">沙門氏菌</a></td><td>血清群（O 抗原）</td><td>家禽多為 <strong>B、C、D 群</strong></td><td>副傷寒活菌苗</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>完整數字（試管凝集溫度、疫苗週齡等）在<a href="期末統整.html#section-numbers">期末統整：數字速背</a>，這裡只留「型別」。</p>
+      <h3>第三步：記憶掛鉤（口訣）<span class="lv lv-skim">看過</span></h3>
+      <ol>
+        <li><strong>台灣型一句話</strong>：aMPV 是 B、鼻炎是 C、霍亂是 1:A、鴨肝炎新型是 2。</li>
+        <li><strong>RA 台灣 1、2、6、10，疫苗 1、2、5</strong>：兩組都從 1、2 開始；台灣多了 6、10，疫苗多了 5。</li>
+        <li><strong>大腸桿菌 O1、O2、O78</strong>（＋O35）；疫苗就是其中的 O2 和 O78。</li>
+        <li><strong>披衣菌基因型「鸚、鴿、水、火」</strong>：A 鸚鵡（病名鸚鵡熱的來源）、B 鴿（最常感染）、C 水禽、D 火雞。</li>
+        <li><strong>肉毒「鳥 C 人 BF」</strong>：C 只在鳥，B、F 只在人，A、E 兩邊都有。</li>
+      </ol>
+      <h3>第四步：怎麼練</h3>
+      <ol>
+        <li>把上面第二步的表格蓋住「台灣／最常見」與「疫苗用哪型」兩欄，自己填，錯的再看一次。</li>
+        <li>做國考題：期末範圍的型別題集中在肉毒、家禽霍亂、傳染性鼻炎、RA、aMPV，見<a href="期末國考.html">期末國考複習</a>（條件練習可以選章節）。</li>
+        <li>寫題目時先問自己：「這題的字母是<strong>哪一種分型</strong>（毒素型、莢膜型、血清型、基因型）？」避免把肉毒的 C 和鼻炎的 C 混在一起。</li>
+      </ol>
+      <h3>練習題</h3>
+      <div class="quiz-item">
+        <div class="quiz-q">1. （國考 106-1 第 32 題）最常引起水禽肉毒梭狀桿菌中毒的毒素為下列那一型？</div>
+        <ul class="quiz-options"><li>(A) A 型</li><li>(B) B 型</li><li>(C) C 型</li><li>(D) D 型</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 對：大多數禽類病例由 type C 引起，水禽也是（<a class="pdf-link" href="pdf/梭菌感染症.pdf#page=36">p.36</a>）。(A) 錯：A 型鳥禽與人都敏感，但不是水禽最常見的型。(B) 錯：B 型是人類的型別（人：A、B、E、F），講義沒有列為禽類型。(D) 錯：D 型講義沒有列為禽類主要型別（<a class="pdf-link" href="pdf/梭菌感染症.pdf#page=40">p.40</a>）。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">2. （國考 108-1 第 31 題）鳥禽類對於下列那一組的肉毒桿菌毒素型別感受性最高？</div>
+        <ul class="quiz-options"><li>(A) A、B</li><li>(B) C、D</li><li>(C) A、C</li><li>(D) B、D</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 對：講義列家禽的型別為 A、C、E（<a class="pdf-link" href="pdf/梭菌感染症.pdf#page=40">p.40</a>），選項中只有 A、C 這組都在裡面。(A) 錯：B 是人類的型別。(B) 錯：C 對但 D 不在講義列的家禽型別。(D) 錯：B、D 都不是講義列的家禽型別。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">3. （國考 112-2 第 34 題）有關家禽肉毒桿菌毒素中毒之敘述，下列何者錯誤？</div>
+        <ul class="quiz-options"><li>(A) 該毒素為外毒素的一種</li><li>(B) 最主要導致家禽肉毒中毒的毒素為 B、E 和 F</li><li>(C) 雞、火雞、鴨與鴕鳥都可見發病</li><li>(D) 主要產生毒素的細菌為 <em>Clostridium botulinum</em></li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 錯誤（本題答案）：家禽主要是 <strong>C 型</strong>；B、F 是人類才有的型別（<a class="pdf-link" href="pdf/梭菌感染症.pdf#page=36">p.36</a>、<a class="pdf-link" href="pdf/梭菌感染症.pdf#page=40">p.40</a>）。(A) 正確：肉毒中毒是肉毒梭菌外毒素引起（<a class="pdf-link" href="pdf/梭菌感染症.pdf#page=36">p.36</a>）。(C) 正確：講義列 C 型發生在肉雞、蛋雞、火雞、鴨（<a class="pdf-link" href="pdf/梭菌感染症.pdf#page=41">p.41</a>）；鴕鳥講義沒有寫，官方視為正確。(D) 正確：最常見的產毒菌是 <em>C. botulinum</em>（<a class="pdf-link" href="pdf/梭菌感染症.pdf#page=38">p.38</a>）。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">4. （自編）下列型別與疾病的配對，何者錯誤？</div>
+        <ul class="quiz-options"><li>(A) 傳染性鼻炎：台灣以 Page C 型為主</li><li>(B) 禽間質肺病毒：台灣為 B 亞型</li><li>(C) 家禽霍亂：台灣常見 1:A</li><li>(D) 傳染性漿膜炎：各血清型之間交叉保護良好，一種疫苗即可</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(D)</div><p class="quiz-explain">(D) 錯誤（本題答案）：RA 有 21 型，<strong>幾乎無交叉保護</strong>，所以疫苗要用 1、2、5 型並配合場內型別（<a href="week27_傳染性漿膜炎.html#section-etiology">第 27 份</a>）。(A) 正確：Page A、B、C，台灣 C（<a href="week28_傳染性鼻炎.html#section-serotype">第 28 份</a>）。(B) 正確：A、B、C、D 四亞型，台灣 B 型（<a href="week19_禽間質肺病毒感染症.html#section-virus">第 19 份</a>）。(C) 正確：台灣 1:A（<a href="week26_家禽霍亂.html#section-etiology">第 26 份</a>）。</p></details>
+      </div>
+
+      <footer class="note-footer">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式診斷依據。</footer>
+    </div>
+
+    <div class="section" id="section-gram">
+      <div class="section-head"><div class="section-num">4</div><h2>細菌的三個基本特徵：革蘭氏陽性／陰性、產芽孢、厭氧</h2></div>
+      <p class="section-desc">革蘭氏看細胞壁構造（決定染色、MacConkey、內毒素、penicillin）；芽孢是耐環境的休眠型態（梭菌病是「環境病」）；厭氧決定它在哪裡長、怎麼採檢。（整理於 2026-12-21；牽涉：期末第 23–31、33 份（所有細菌病））</p>
+
+      <div class="overview">
+        <div class="overview__title overview__title--kp">KEY POINTS</div>
+        <ol>
+          <li><strong>三個特徵各回答一個問題</strong>：革蘭氏＝<strong>細胞壁長怎樣</strong>；芽孢＝<strong>能不能休眠、撐過壞環境</strong>；厭氧＝<strong>在有沒有氧的地方長</strong>。</li>
+          <li><strong>革蘭氏陽性</strong>：厚肽聚糖、染<strong>紫色</strong>、沒有 LPS。期末只有<strong>葡萄球菌</strong>和<strong>梭菌</strong>（結核菌也算陽性，但要用抗酸染色）。其他細菌（沙門氏菌、家禽霍亂、RA、傳染性鼻炎、大腸桿菌）都是<strong>陰性</strong>，染<strong>紅色</strong>。</li>
+          <li><strong>產芽孢、厭氧</strong>：期末只有<strong>梭菌</strong>（潰瘍性腸炎、壞死性腸炎、肉毒、壞疽性皮膚炎）。所以「梭菌共同特性＝革蘭氏陽性、產芽孢、厭氧」（<a href="week30_梭菌感染症.html#section-ue">第 30 份</a>）。</li>
+          <li><strong>不要混</strong>：球蟲卵囊的「芽孢化」是原蟲的發育步驟，跟細菌的芽孢不是同一件事。</li>
+        </ol>
+      </div>
+      <h3>革蘭氏陽性 vs 陰性：差在細胞壁<span class="lv lv-must">必考</span></h3>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 260" role="img" aria-label="革蘭氏陽性與陰性細胞壁剖面示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><text x="240" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#5b2c83" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">革蘭氏陽性（Gram +）</text><text x="580" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#b03a5b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">革蘭氏陰性（Gram −）</text><g transform="translate(0 14)"><rect x="110" y="60" width="270" height="86" fill="#c7a6e0" stroke="#5b2c83" stroke-width="1.5"/><path d="M110 68 L380 68" stroke="#8e63b3" stroke-width="1.2"/><path d="M110 78 L380 78" stroke="#8e63b3" stroke-width="1.2"/><path d="M110 88 L380 88" stroke="#8e63b3" stroke-width="1.2"/><path d="M110 98 L380 98" stroke="#8e63b3" stroke-width="1.2"/><path d="M110 108 L380 108" stroke="#8e63b3" stroke-width="1.2"/><path d="M110 118 L380 118" stroke="#8e63b3" stroke-width="1.2"/><path d="M110 128 L380 128" stroke="#8e63b3" stroke-width="1.2"/><path d="M110 138 L380 138" stroke="#8e63b3" stroke-width="1.2"/><path d="M125 146 L125 50" stroke="#5b2c83" stroke-width="2"/><circle cx="125" cy="48" r="3.5" fill="#5b2c83"/><path d="M170 146 L170 50" stroke="#5b2c83" stroke-width="2"/><circle cx="170" cy="48" r="3.5" fill="#5b2c83"/><path d="M215 146 L215 50" stroke="#5b2c83" stroke-width="2"/><circle cx="215" cy="48" r="3.5" fill="#5b2c83"/><path d="M260 146 L260 50" stroke="#5b2c83" stroke-width="2"/><circle cx="260" cy="48" r="3.5" fill="#5b2c83"/><path d="M305 146 L305 50" stroke="#5b2c83" stroke-width="2"/><circle cx="305" cy="48" r="3.5" fill="#5b2c83"/><path d="M350 146 L350 50" stroke="#5b2c83" stroke-width="2"/><circle cx="350" cy="48" r="3.5" fill="#5b2c83"/><circle cx="116" cy="152" r="4" fill="#e9b949"/><circle cx="116" cy="168" r="4" fill="#e9b949"/><path d="M114 156 L114 164 M118 156 L118 164" stroke="#b08a2a" stroke-width="1"/><circle cx="128" cy="152" r="4" fill="#e9b949"/><circle cx="128" cy="168" r="4" fill="#e9b949"/><path d="M126 156 L126 164 M130 156 L130 164" stroke="#b08a2a" stroke-width="1"/><circle cx="140" cy="152" r="4" fill="#e9b949"/><circle cx="140" cy="168" r="4" fill="#e9b949"/><path d="M138 156 L138 164 M142 156 L142 164" stroke="#b08a2a" stroke-width="1"/><circle cx="152" cy="152" r="4" fill="#e9b949"/><circle cx="152" cy="168" r="4" fill="#e9b949"/><path d="M150 156 L150 164 M154 156 L154 164" stroke="#b08a2a" stroke-width="1"/><circle cx="164" cy="152" r="4" fill="#e9b949"/><circle cx="164" cy="168" r="4" fill="#e9b949"/><path d="M162 156 L162 164 M166 156 L166 164" stroke="#b08a2a" stroke-width="1"/><circle cx="176" cy="152" r="4" fill="#e9b949"/><circle cx="176" cy="168" r="4" fill="#e9b949"/><path d="M174 156 L174 164 M178 156 L178 164" stroke="#b08a2a" stroke-width="1"/><circle cx="188" cy="152" r="4" fill="#e9b949"/><circle cx="188" cy="168" r="4" fill="#e9b949"/><path d="M186 156 L186 164 M190 156 L190 164" stroke="#b08a2a" stroke-width="1"/><circle cx="200" cy="152" r="4" fill="#e9b949"/><circle cx="200" cy="168" r="4" fill="#e9b949"/><path d="M198 156 L198 164 M202 156 L202 164" stroke="#b08a2a" stroke-width="1"/><circle cx="212" cy="152" r="4" fill="#e9b949"/><circle cx="212" cy="168" r="4" fill="#e9b949"/><path d="M210 156 L210 164 M214 156 L214 164" stroke="#b08a2a" stroke-width="1"/><circle cx="224" cy="152" r="4" fill="#e9b949"/><circle cx="224" cy="168" r="4" fill="#e9b949"/><path d="M222 156 L222 164 M226 156 L226 164" stroke="#b08a2a" stroke-width="1"/><circle cx="236" cy="152" r="4" fill="#e9b949"/><circle cx="236" cy="168" r="4" fill="#e9b949"/><path d="M234 156 L234 164 M238 156 L238 164" stroke="#b08a2a" stroke-width="1"/><circle cx="248" cy="152" r="4" fill="#e9b949"/><circle cx="248" cy="168" r="4" fill="#e9b949"/><path d="M246 156 L246 164 M250 156 L250 164" stroke="#b08a2a" stroke-width="1"/><circle cx="260" cy="152" r="4" fill="#e9b949"/><circle cx="260" cy="168" r="4" fill="#e9b949"/><path d="M258 156 L258 164 M262 156 L262 164" stroke="#b08a2a" stroke-width="1"/><circle cx="272" cy="152" r="4" fill="#e9b949"/><circle cx="272" cy="168" r="4" fill="#e9b949"/><path d="M270 156 L270 164 M274 156 L274 164" stroke="#b08a2a" stroke-width="1"/><circle cx="284" cy="152" r="4" fill="#e9b949"/><circle cx="284" cy="168" r="4" fill="#e9b949"/><path d="M282 156 L282 164 M286 156 L286 164" stroke="#b08a2a" stroke-width="1"/><circle cx="296" cy="152" r="4" fill="#e9b949"/><circle cx="296" cy="168" r="4" fill="#e9b949"/><path d="M294 156 L294 164 M298 156 L298 164" stroke="#b08a2a" stroke-width="1"/><circle cx="308" cy="152" r="4" fill="#e9b949"/><circle cx="308" cy="168" r="4" fill="#e9b949"/><path d="M306 156 L306 164 M310 156 L310 164" stroke="#b08a2a" stroke-width="1"/><circle cx="320" cy="152" r="4" fill="#e9b949"/><circle cx="320" cy="168" r="4" fill="#e9b949"/><path d="M318 156 L318 164 M322 156 L322 164" stroke="#b08a2a" stroke-width="1"/><circle cx="332" cy="152" r="4" fill="#e9b949"/><circle cx="332" cy="168" r="4" fill="#e9b949"/><path d="M330 156 L330 164 M334 156 L334 164" stroke="#b08a2a" stroke-width="1"/><circle cx="344" cy="152" r="4" fill="#e9b949"/><circle cx="344" cy="168" r="4" fill="#e9b949"/><path d="M342 156 L342 164 M346 156 L346 164" stroke="#b08a2a" stroke-width="1"/><circle cx="356" cy="152" r="4" fill="#e9b949"/><circle cx="356" cy="168" r="4" fill="#e9b949"/><path d="M354 156 L354 164 M358 156 L358 164" stroke="#b08a2a" stroke-width="1"/><circle cx="368" cy="152" r="4" fill="#e9b949"/><circle cx="368" cy="168" r="4" fill="#e9b949"/><path d="M366 156 L366 164 M370 156 L370 164" stroke="#b08a2a" stroke-width="1"/><circle cx="380" cy="152" r="4" fill="#e9b949"/><circle cx="380" cy="168" r="4" fill="#e9b949"/><path d="M378 156 L378 164 M382 156 L382 164" stroke="#b08a2a" stroke-width="1"/><rect x="110" y="176" width="270" height="26" fill="#f6efe4"/><text x="245" y="194" text-anchor="middle" font-size="12" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">細胞質</text><text x="102" y="52" text-anchor="end" font-size="12" font-weight="400" fill="#5b2c83" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">磷壁酸</text><text x="102" y="100" text-anchor="end" font-size="12.5" font-weight="700" fill="#5b2c83" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">厚肽聚糖</text><text x="102" y="116" text-anchor="end" font-size="11" font-weight="400" fill="#5b2c83" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">20–80 nm</text><text x="102" y="166" text-anchor="end" font-size="12" font-weight="400" fill="#8c6a14" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">細胞膜</text><path d="M454 62 C450 54 458 48 454 40 C450 34 457 30 454 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M484 62 C480 54 488 48 484 40 C480 34 487 30 484 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M514 62 C510 54 518 48 514 40 C510 34 517 30 514 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M544 62 C540 54 548 48 544 40 C540 34 547 30 544 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M574 62 C570 54 578 48 574 40 C570 34 577 30 574 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M604 62 C600 54 608 48 604 40 C600 34 607 30 604 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M634 62 C630 54 638 48 634 40 C630 34 637 30 634 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M664 62 C660 54 668 48 664 40 C660 34 667 30 664 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M694 62 C690 54 698 48 694 40 C690 34 697 30 694 24" stroke="#b03a5b" stroke-width="2" fill="none" stroke-dasharray="3 2"/><circle cx="446" cy="62" r="4" fill="#e9b949"/><circle cx="446" cy="78" r="4" fill="#e9b949"/><path d="M444 66 L444 74 M448 66 L448 74" stroke="#b08a2a" stroke-width="1"/><circle cx="458" cy="62" r="4" fill="#e9b949"/><circle cx="458" cy="78" r="4" fill="#e9b949"/><path d="M456 66 L456 74 M460 66 L460 74" stroke="#b08a2a" stroke-width="1"/><circle cx="470" cy="62" r="4" fill="#e9b949"/><circle cx="470" cy="78" r="4" fill="#e9b949"/><path d="M468 66 L468 74 M472 66 L472 74" stroke="#b08a2a" stroke-width="1"/><circle cx="482" cy="62" r="4" fill="#e9b949"/><circle cx="482" cy="78" r="4" fill="#e9b949"/><path d="M480 66 L480 74 M484 66 L484 74" stroke="#b08a2a" stroke-width="1"/><circle cx="494" cy="62" r="4" fill="#e9b949"/><circle cx="494" cy="78" r="4" fill="#e9b949"/><path d="M492 66 L492 74 M496 66 L496 74" stroke="#b08a2a" stroke-width="1"/><circle cx="506" cy="62" r="4" fill="#e9b949"/><circle cx="506" cy="78" r="4" fill="#e9b949"/><path d="M504 66 L504 74 M508 66 L508 74" stroke="#b08a2a" stroke-width="1"/><circle cx="518" cy="62" r="4" fill="#e9b949"/><circle cx="518" cy="78" r="4" fill="#e9b949"/><path d="M516 66 L516 74 M520 66 L520 74" stroke="#b08a2a" stroke-width="1"/><circle cx="530" cy="62" r="4" fill="#e9b949"/><circle cx="530" cy="78" r="4" fill="#e9b949"/><path d="M528 66 L528 74 M532 66 L532 74" stroke="#b08a2a" stroke-width="1"/><circle cx="542" cy="62" r="4" fill="#e9b949"/><circle cx="542" cy="78" r="4" fill="#e9b949"/><path d="M540 66 L540 74 M544 66 L544 74" stroke="#b08a2a" stroke-width="1"/><circle cx="554" cy="62" r="4" fill="#e9b949"/><circle cx="554" cy="78" r="4" fill="#e9b949"/><path d="M552 66 L552 74 M556 66 L556 74" stroke="#b08a2a" stroke-width="1"/><circle cx="566" cy="62" r="4" fill="#e9b949"/><circle cx="566" cy="78" r="4" fill="#e9b949"/><path d="M564 66 L564 74 M568 66 L568 74" stroke="#b08a2a" stroke-width="1"/><circle cx="578" cy="62" r="4" fill="#e9b949"/><circle cx="578" cy="78" r="4" fill="#e9b949"/><path d="M576 66 L576 74 M580 66 L580 74" stroke="#b08a2a" stroke-width="1"/><circle cx="590" cy="62" r="4" fill="#e9b949"/><circle cx="590" cy="78" r="4" fill="#e9b949"/><path d="M588 66 L588 74 M592 66 L592 74" stroke="#b08a2a" stroke-width="1"/><circle cx="602" cy="62" r="4" fill="#e9b949"/><circle cx="602" cy="78" r="4" fill="#e9b949"/><path d="M600 66 L600 74 M604 66 L604 74" stroke="#b08a2a" stroke-width="1"/><circle cx="614" cy="62" r="4" fill="#e9b949"/><circle cx="614" cy="78" r="4" fill="#e9b949"/><path d="M612 66 L612 74 M616 66 L616 74" stroke="#b08a2a" stroke-width="1"/><circle cx="626" cy="62" r="4" fill="#e9b949"/><circle cx="626" cy="78" r="4" fill="#e9b949"/><path d="M624 66 L624 74 M628 66 L628 74" stroke="#b08a2a" stroke-width="1"/><circle cx="638" cy="62" r="4" fill="#e9b949"/><circle cx="638" cy="78" r="4" fill="#e9b949"/><path d="M636 66 L636 74 M640 66 L640 74" stroke="#b08a2a" stroke-width="1"/><circle cx="650" cy="62" r="4" fill="#e9b949"/><circle cx="650" cy="78" r="4" fill="#e9b949"/><path d="M648 66 L648 74 M652 66 L652 74" stroke="#b08a2a" stroke-width="1"/><circle cx="662" cy="62" r="4" fill="#e9b949"/><circle cx="662" cy="78" r="4" fill="#e9b949"/><path d="M660 66 L660 74 M664 66 L664 74" stroke="#b08a2a" stroke-width="1"/><circle cx="674" cy="62" r="4" fill="#e9b949"/><circle cx="674" cy="78" r="4" fill="#e9b949"/><path d="M672 66 L672 74 M676 66 L676 74" stroke="#b08a2a" stroke-width="1"/><circle cx="686" cy="62" r="4" fill="#e9b949"/><circle cx="686" cy="78" r="4" fill="#e9b949"/><path d="M684 66 L684 74 M688 66 L688 74" stroke="#b08a2a" stroke-width="1"/><circle cx="698" cy="62" r="4" fill="#e9b949"/><circle cx="698" cy="78" r="4" fill="#e9b949"/><path d="M696 66 L696 74 M700 66 L700 74" stroke="#b08a2a" stroke-width="1"/><circle cx="710" cy="62" r="4" fill="#e9b949"/><circle cx="710" cy="78" r="4" fill="#e9b949"/><path d="M708 66 L708 74 M712 66 L712 74" stroke="#b08a2a" stroke-width="1"/><rect x="440" y="86" width="270" height="56" fill="#fdf0f3"/><rect x="440" y="104" width="270" height="12" fill="#f2b8c6" stroke="#b03a5b" stroke-width="1"/><circle cx="446" cy="146" r="4" fill="#e9b949"/><circle cx="446" cy="162" r="4" fill="#e9b949"/><path d="M444 150 L444 158 M448 150 L448 158" stroke="#b08a2a" stroke-width="1"/><circle cx="458" cy="146" r="4" fill="#e9b949"/><circle cx="458" cy="162" r="4" fill="#e9b949"/><path d="M456 150 L456 158 M460 150 L460 158" stroke="#b08a2a" stroke-width="1"/><circle cx="470" cy="146" r="4" fill="#e9b949"/><circle cx="470" cy="162" r="4" fill="#e9b949"/><path d="M468 150 L468 158 M472 150 L472 158" stroke="#b08a2a" stroke-width="1"/><circle cx="482" cy="146" r="4" fill="#e9b949"/><circle cx="482" cy="162" r="4" fill="#e9b949"/><path d="M480 150 L480 158 M484 150 L484 158" stroke="#b08a2a" stroke-width="1"/><circle cx="494" cy="146" r="4" fill="#e9b949"/><circle cx="494" cy="162" r="4" fill="#e9b949"/><path d="M492 150 L492 158 M496 150 L496 158" stroke="#b08a2a" stroke-width="1"/><circle cx="506" cy="146" r="4" fill="#e9b949"/><circle cx="506" cy="162" r="4" fill="#e9b949"/><path d="M504 150 L504 158 M508 150 L508 158" stroke="#b08a2a" stroke-width="1"/><circle cx="518" cy="146" r="4" fill="#e9b949"/><circle cx="518" cy="162" r="4" fill="#e9b949"/><path d="M516 150 L516 158 M520 150 L520 158" stroke="#b08a2a" stroke-width="1"/><circle cx="530" cy="146" r="4" fill="#e9b949"/><circle cx="530" cy="162" r="4" fill="#e9b949"/><path d="M528 150 L528 158 M532 150 L532 158" stroke="#b08a2a" stroke-width="1"/><circle cx="542" cy="146" r="4" fill="#e9b949"/><circle cx="542" cy="162" r="4" fill="#e9b949"/><path d="M540 150 L540 158 M544 150 L544 158" stroke="#b08a2a" stroke-width="1"/><circle cx="554" cy="146" r="4" fill="#e9b949"/><circle cx="554" cy="162" r="4" fill="#e9b949"/><path d="M552 150 L552 158 M556 150 L556 158" stroke="#b08a2a" stroke-width="1"/><circle cx="566" cy="146" r="4" fill="#e9b949"/><circle cx="566" cy="162" r="4" fill="#e9b949"/><path d="M564 150 L564 158 M568 150 L568 158" stroke="#b08a2a" stroke-width="1"/><circle cx="578" cy="146" r="4" fill="#e9b949"/><circle cx="578" cy="162" r="4" fill="#e9b949"/><path d="M576 150 L576 158 M580 150 L580 158" stroke="#b08a2a" stroke-width="1"/><circle cx="590" cy="146" r="4" fill="#e9b949"/><circle cx="590" cy="162" r="4" fill="#e9b949"/><path d="M588 150 L588 158 M592 150 L592 158" stroke="#b08a2a" stroke-width="1"/><circle cx="602" cy="146" r="4" fill="#e9b949"/><circle cx="602" cy="162" r="4" fill="#e9b949"/><path d="M600 150 L600 158 M604 150 L604 158" stroke="#b08a2a" stroke-width="1"/><circle cx="614" cy="146" r="4" fill="#e9b949"/><circle cx="614" cy="162" r="4" fill="#e9b949"/><path d="M612 150 L612 158 M616 150 L616 158" stroke="#b08a2a" stroke-width="1"/><circle cx="626" cy="146" r="4" fill="#e9b949"/><circle cx="626" cy="162" r="4" fill="#e9b949"/><path d="M624 150 L624 158 M628 150 L628 158" stroke="#b08a2a" stroke-width="1"/><circle cx="638" cy="146" r="4" fill="#e9b949"/><circle cx="638" cy="162" r="4" fill="#e9b949"/><path d="M636 150 L636 158 M640 150 L640 158" stroke="#b08a2a" stroke-width="1"/><circle cx="650" cy="146" r="4" fill="#e9b949"/><circle cx="650" cy="162" r="4" fill="#e9b949"/><path d="M648 150 L648 158 M652 150 L652 158" stroke="#b08a2a" stroke-width="1"/><circle cx="662" cy="146" r="4" fill="#e9b949"/><circle cx="662" cy="162" r="4" fill="#e9b949"/><path d="M660 150 L660 158 M664 150 L664 158" stroke="#b08a2a" stroke-width="1"/><circle cx="674" cy="146" r="4" fill="#e9b949"/><circle cx="674" cy="162" r="4" fill="#e9b949"/><path d="M672 150 L672 158 M676 150 L676 158" stroke="#b08a2a" stroke-width="1"/><circle cx="686" cy="146" r="4" fill="#e9b949"/><circle cx="686" cy="162" r="4" fill="#e9b949"/><path d="M684 150 L684 158 M688 150 L688 158" stroke="#b08a2a" stroke-width="1"/><circle cx="698" cy="146" r="4" fill="#e9b949"/><circle cx="698" cy="162" r="4" fill="#e9b949"/><path d="M696 150 L696 158 M700 150 L700 158" stroke="#b08a2a" stroke-width="1"/><circle cx="710" cy="146" r="4" fill="#e9b949"/><circle cx="710" cy="162" r="4" fill="#e9b949"/><path d="M708 150 L708 158 M712 150 L712 158" stroke="#b08a2a" stroke-width="1"/><rect x="440" y="170" width="270" height="32" fill="#f6efe4"/><text x="575.0" y="192" text-anchor="middle" font-size="12" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">細胞質</text><text x="718" y="36" text-anchor="start" font-size="12" font-weight="700" fill="#b03a5b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">LPS</text><text x="718" y="51" text-anchor="start" font-size="11" font-weight="400" fill="#b03a5b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">O 抗原＋內毒素</text><text x="718" y="76" text-anchor="start" font-size="11.5" font-weight="400" fill="#8c6a14" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">外膜</text><text x="718" y="98" text-anchor="start" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">周質空間</text><text x="718" y="114" text-anchor="start" font-size="12" font-weight="700" fill="#b03a5b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">薄肽聚糖</text><text x="718" y="129" text-anchor="start" font-size="11" font-weight="400" fill="#b03a5b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">2–7 nm</text><text x="718" y="160" text-anchor="start" font-size="11.5" font-weight="400" fill="#8c6a14" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">內膜</text><text x="718" y="174" text-anchor="start" font-size="11" font-weight="400" fill="#8c6a14" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">（細胞膜）</text><line x1="410" y1="24" x2="410" y2="206" stroke="#d8cbb8" stroke-dasharray="4 4"/></g><text x="410" y="246" text-anchor="middle" font-size="12" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">酒精脫色時：陽性的厚肽聚糖把紫色鎖住；陰性的外膜被酒精溶掉、薄肽聚糖鎖不住 → 紫色被洗掉</text></svg><figcaption>圖 6　細胞壁剖面（示意圖，厚度未依比例）。陽性：厚厚一層肽聚糖；陰性：薄肽聚糖外面再包一層外膜，外膜上有 LPS。</figcaption></figure>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 210" role="img" aria-label="革蘭氏染色步驟示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8c7763"/></marker></defs><text x="120" y="26" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">① 結晶紫</text><rect x="80" y="54" width="80" height="32" rx="16" fill="#6a3d9a" stroke="#7a6a5a" stroke-width="1"/><rect x="80" y="124" width="80" height="32" rx="16" fill="#6a3d9a" stroke="#7a6a5a" stroke-width="1"/><path d="M172 102 L240 102" stroke="#8c7763" stroke-width="1.6" marker-end="url(#ar3)"/><text x="300" y="26" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">② 碘液</text><rect x="260" y="54" width="80" height="32" rx="16" fill="#4b2577" stroke="#7a6a5a" stroke-width="1"/><rect x="260" y="124" width="80" height="32" rx="16" fill="#4b2577" stroke="#7a6a5a" stroke-width="1"/><path d="M352 102 L420 102" stroke="#8c7763" stroke-width="1.6" marker-end="url(#ar3)"/><text x="480" y="26" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">③ 酒精脫色</text><rect x="440" y="54" width="80" height="32" rx="16" fill="#4b2577" stroke="#7a6a5a" stroke-width="1"/><rect x="440" y="124" width="80" height="32" rx="16" fill="#f2ece6" stroke="#7a6a5a" stroke-width="1"/><path d="M532 102 L600 102" stroke="#8c7763" stroke-width="1.6" marker-end="url(#ar3)"/><text x="660" y="26" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">④ 番紅（複染）</text><rect x="620" y="54" width="80" height="32" rx="16" fill="#4b2577" stroke="#7a6a5a" stroke-width="1"/><rect x="620" y="124" width="80" height="32" rx="16" fill="#d8607e" stroke="#7a6a5a" stroke-width="1"/><text x="22" y="75" text-anchor="start" font-size="13" font-weight="700" fill="#5b2c83" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">陽性</text><text x="22" y="145" text-anchor="start" font-size="13" font-weight="700" fill="#b03a5b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">陰性</text><text x="660" y="192" text-anchor="middle" font-size="13" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">→ 最後：陽性＝紫色、陰性＝粉紅／紅色</text><text x="300" y="192" text-anchor="middle" font-size="12" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">關鍵在第 ③ 步：陰性菌被酒精洗成無色，才會被番紅染紅</text></svg><figcaption>圖 7　革蘭氏染色四步驟（示意圖）。兩種菌前兩步都是紫色，差別出現在第 ③ 步酒精脫色。</figcaption></figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>革蘭氏陽性</th><th>革蘭氏陰性</th></tr></thead>
+          <tbody>
+            <tr><td>染色結果</td><td><strong>紫色</strong>（例：葡萄球菌成串的紫色球菌，{W(W23, "etiology", "第 23 份")}）</td><td><strong>紅色／粉紅</strong>（例：雛白痢的紅色桿菌，{W(W24, "etiology", "第 24 份")}）</td></tr>
+            <tr><td>細胞壁</td><td>厚肽聚糖、沒有外膜</td><td>薄肽聚糖＋<strong>外膜</strong></td></tr>
+            <tr><td>LPS（內毒素）</td><td>沒有</td><td><strong>有</strong>：外膜上的 LPS；它的 O 抗原就是分血清群的依據（見上一個專題）</td></tr>
+            <tr><td>MacConkey 培養基</td><td><strong>不長</strong>（培養基裡的膽鹽、結晶紫抑制陽性菌；補充）</td><td><strong>腸道菌才長</strong>：大腸桿菌（粉紅）、沙門氏菌（無色）；<strong>家禽霍亂、RA 雖是陰性但不長</strong>（非腸內菌）</td></tr>
+            <tr><td>penicillin</td><td>作用在細胞壁合成，陽性菌通常較敏感（補充）</td><td>外膜擋住，多數較不敏感；<strong>家禽霍亂是陰性菌中少見對 penicillin 敏感的</strong>（{W(W26, "control", "第 26 份")}）</td></tr>
+            <tr><td>期末的菌</td><td>葡萄球菌、梭菌（結核菌見下方特例）</td><td>沙門氏菌、家禽霍亂、RA、傳染性鼻炎、大腸桿菌</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>三個特例：革蘭氏染色不適用</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>菌</th><th>為什麼</th><th>改用什麼</th></tr></thead>
+          <tbody>
+            <tr><td>結核菌（<em>M. avium</em>）</td><td>細胞壁富含脂質與<strong>分枝桿菌酸</strong>，革蘭氏染不上</td><td><strong>抗酸性染色</strong>：細長桿菌染成紅色（{W(W25, "etiology", "第 25 份")}）</td></tr>
+            <tr><td>黴漿菌（MG、MS）</td><td><strong>沒有細胞壁</strong></td><td>培養看煎蛋樣菌落、PCR；<strong>penicillin 等 β-lactam 無效</strong>，分離時反而加 penicillin 抑制雜菌（{W(W31, "general", "第 31 份")}）</td></tr>
+            <tr><td>披衣菌</td><td><strong>絕對細胞內寄生</strong>，一般培養基（血液瓊脂、MacConkey）都長不出來</td><td>雞胚、細胞培養、PCR（{W("week33_禽披衣菌病", "etiology", "第 33 份")}）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>產芽孢：細菌的「休眠膠囊」<span class="lv lv-must">必考</span></h3>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 250" role="img" aria-label="芽孢循環示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8c7763"/></marker><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2e7d32"/></marker></defs><text x="410" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">芽孢（endospore）：細菌的「休眠膠囊」</text><rect x="60" y="80" width="130" height="50" rx="25" fill="#f1cf9a" stroke="#9c6b2f" stroke-width="2"/><text x="125" y="150" text-anchor="middle" font-size="12" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">① 營養細胞（會長、會產毒）</text><rect x="290" y="80" width="130" height="50" rx="25" fill="#f1cf9a" stroke="#9c6b2f" stroke-width="2"/><ellipse cx="390" cy="105" rx="18" ry="13" fill="#fff8e6" stroke="#5e4630" stroke-width="3"/><text x="355" y="150" text-anchor="middle" font-size="12" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">② 環境變差 → 在菌體內形成芽孢</text><ellipse cx="590" cy="105" rx="22" ry="16" fill="#fff8e6" stroke="#5e4630" stroke-width="4"/><ellipse cx="590" cy="105" rx="12" ry="8" fill="#e8d6b4"/><text x="590" y="150" text-anchor="middle" font-size="12" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">③ 菌體破掉，芽孢留在土裡、墊料、屍體</text><text x="590" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">耐熱、耐乾、耐消毒劑，可存活多年</text><path d="M195 105 L280 105" stroke="#8c7763" stroke-width="1.8" marker-end="url(#ar4)"/><path d="M425 105 L560 105" stroke="#8c7763" stroke-width="1.8" marker-end="url(#ar4)"/><path d="M590 180 C590 214 150 214 125 168" stroke="#2e7d32" stroke-width="1.8" fill="none" marker-end="url(#ar5)"/><text x="360" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">④ 進到適合的環境（例：腸道、厭氧的傷口或腐屍）→ 發芽變回營養細胞</text></svg><figcaption>圖 8　芽孢循環（示意圖）。期末會產芽孢的只有梭菌。</figcaption></figure>
+      <ul>
+        <li><strong>芽孢不是繁殖</strong>：一隻菌只做一個芽孢，目的是<strong>撐過壞環境</strong>（乾燥、高溫、消毒劑）。環境變好再發芽，變回會長、會產毒的營養細胞。</li>
+        <li><strong>所以梭菌病常常是「環境病」</strong>：芽孢長期留在土壤、墊料、池底與屍體裡。肉毒的「腐屍－蛆循環」、池塘低水位與腐爛植被形成厭氧環境（<a href="week30_梭菌感染症.html#section-bot">第 30 份：肉毒</a>），都是芽孢加上厭氧條件一起成立的例子。</li>
+        <li><strong>消毒很難</strong>：一般消毒劑殺得了營養細胞，殺不了芽孢（補充）。</li>
+      </ul>
+      <div class="alert alert-warn"><div class="alert-label">注意</div><p><strong>球蟲的「芽孢化」不是細菌的芽孢</strong>：球蟲卵囊排出後要在 25–30 °C、潮濕、有氧的墊料裡「芽孢化」（sporulation），裡面發育出芽孢囊與芽孢子，雞吃進去才會感染（<a href="week32_原蟲感染症.html#section-coclife">第 32 份</a>）。中文都叫「芽孢」，但一個是原蟲變成有感染力，一個是細菌進入休眠。而且球蟲芽孢化<strong>需要氧氣</strong>，梭菌卻是厭氧。</p></div>
+      <h3>厭氧：在哪裡長<span class="lv lv-know">理解</span></h3>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 820 262" role="img" aria-label="細菌對氧氣需求的示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><text x="100" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">需氧</text><defs><linearGradient id="og0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c6c6"/><stop offset=".35" stop-color="#fbf1e6"/><stop offset="1" stop-color="#f4ecdf"/></linearGradient></defs><path d="M74 44 L74 190 Q74 210 100 210 Q126 210 126 190 L126 44" fill="url(#og0)" stroke="#8c7763" stroke-width="2"/><circle cx="112.4" cy="66.1" r="2.6" fill="#5e4630"/><circle cx="97.1" cy="58.1" r="2.6" fill="#5e4630"/><circle cx="100.4" cy="60.5" r="2.6" fill="#5e4630"/><circle cx="110.2" cy="58.9" r="2.6" fill="#5e4630"/><text x="100" y="232" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">只長在最上面</text><text x="100" y="250" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">例：結核菌（補充）</text><text x="270" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">兼性厭氧</text><defs><linearGradient id="og1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c6c6"/><stop offset=".35" stop-color="#fbf1e6"/><stop offset="1" stop-color="#f4ecdf"/></linearGradient></defs><path d="M244 44 L244 190 Q244 210 270 210 Q296 210 296 190 L296 44" fill="url(#og1)" stroke="#8c7763" stroke-width="2"/><circle cx="256.8" cy="67.6" r="2.6" fill="#5e4630"/><circle cx="279.5" cy="58.1" r="2.6" fill="#5e4630"/><circle cx="269.8" cy="61.2" r="2.6" fill="#5e4630"/><circle cx="275.5" cy="66.6" r="2.6" fill="#5e4630"/><circle cx="255.4" cy="54.5" r="2.6" fill="#5e4630"/><circle cx="282.1" cy="60.9" r="2.6" fill="#5e4630"/><circle cx="279.4" cy="54.0" r="2.6" fill="#5e4630"/><circle cx="268.0" cy="65.5" r="2.6" fill="#5e4630"/><circle cx="260.2" cy="69.1" r="2.6" fill="#5e4630"/><circle cx="284.5" cy="76.5" r="2.6" fill="#5e4630"/><circle cx="252.9" cy="84.7" r="2.6" fill="#5e4630"/><circle cx="285.8" cy="82.1" r="2.6" fill="#5e4630"/><circle cx="259.8" cy="82.8" r="2.6" fill="#5e4630"/><circle cx="253.0" cy="79.5" r="2.6" fill="#5e4630"/><circle cx="267.8" cy="83.9" r="2.6" fill="#5e4630"/><circle cx="260.4" cy="79.7" r="2.6" fill="#5e4630"/><circle cx="259.9" cy="105.4" r="2.6" fill="#5e4630"/><circle cx="262.4" cy="98.3" r="2.6" fill="#5e4630"/><circle cx="282.2" cy="106.9" r="2.6" fill="#5e4630"/><circle cx="275.1" cy="101.0" r="2.6" fill="#5e4630"/><circle cx="287.7" cy="111.8" r="2.6" fill="#5e4630"/><circle cx="256.4" cy="103.3" r="2.6" fill="#5e4630"/><circle cx="278.0" cy="131.4" r="2.6" fill="#5e4630"/><circle cx="285.7" cy="126.8" r="2.6" fill="#5e4630"/><circle cx="281.9" cy="130.7" r="2.6" fill="#5e4630"/><circle cx="262.9" cy="129.4" r="2.6" fill="#5e4630"/><circle cx="283.8" cy="133.5" r="2.6" fill="#5e4630"/><circle cx="270.2" cy="151.4" r="2.6" fill="#5e4630"/><circle cx="253.2" cy="145.9" r="2.6" fill="#5e4630"/><circle cx="280.7" cy="148.6" r="2.6" fill="#5e4630"/><circle cx="258.2" cy="150.8" r="2.6" fill="#5e4630"/><circle cx="277.3" cy="152.8" r="2.6" fill="#5e4630"/><circle cx="265.5" cy="171.0" r="2.6" fill="#5e4630"/><circle cx="270.3" cy="176.5" r="2.6" fill="#5e4630"/><circle cx="270.8" cy="170.3" r="2.6" fill="#5e4630"/><circle cx="269.6" cy="164.5" r="2.6" fill="#5e4630"/><text x="270" y="232" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">有氧沒氧都能長</text><text x="270" y="250" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">例：沙門氏菌、家禽霍亂</text><text x="440" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">嚴格厭氧</text><defs><linearGradient id="og2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c6c6"/><stop offset=".35" stop-color="#fbf1e6"/><stop offset="1" stop-color="#f4ecdf"/></linearGradient></defs><path d="M414 44 L414 190 Q414 210 440 210 Q466 210 466 190 L466 44" fill="url(#og2)" stroke="#8c7763" stroke-width="2"/><circle cx="456.4" cy="157.2" r="2.6" fill="#5e4630"/><circle cx="424.0" cy="143.4" r="2.6" fill="#5e4630"/><circle cx="452.1" cy="153.8" r="2.6" fill="#5e4630"/><circle cx="446.1" cy="146.9" r="2.6" fill="#5e4630"/><circle cx="443.8" cy="173.7" r="2.6" fill="#5e4630"/><circle cx="442.9" cy="166.5" r="2.6" fill="#5e4630"/><circle cx="437.5" cy="170.3" r="2.6" fill="#5e4630"/><circle cx="448.0" cy="179.9" r="2.6" fill="#5e4630"/><circle cx="456.2" cy="172.7" r="2.6" fill="#5e4630"/><circle cx="438.0" cy="168.3" r="2.6" fill="#5e4630"/><circle cx="423.3" cy="186.4" r="2.6" fill="#5e4630"/><circle cx="438.7" cy="191.1" r="2.6" fill="#5e4630"/><circle cx="435.7" cy="200.3" r="2.6" fill="#5e4630"/><circle cx="440.9" cy="195.0" r="2.6" fill="#5e4630"/><circle cx="430.5" cy="186.4" r="2.6" fill="#5e4630"/><circle cx="433.7" cy="188.2" r="2.6" fill="#5e4630"/><circle cx="440.4" cy="202.0" r="2.6" fill="#5e4630"/><circle cx="446.3" cy="188.9" r="2.6" fill="#5e4630"/><text x="440" y="232" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">只長在下面，碰到氧就不行</text><text x="440" y="250" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">例：梭菌（肉毒、產氣莢膜）</text><text x="560" y="60" text-anchor="start" font-size="11" font-weight="400" fill="#c0392b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">← 上：氧多</text><text x="560" y="200" text-anchor="start" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">← 下：無氧</text><text x="705" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">喜 CO2</text><rect x="645" y="50" width="120" height="150" rx="14" fill="#eef4f8" stroke="#5b7fa6" stroke-width="2"/><rect x="639" y="42" width="132" height="14" rx="5" fill="#5b7fa6"/><ellipse cx="687" cy="180" rx="30" ry="6" fill="#f4d7d2" stroke="#b56a5e"/><ellipse cx="687" cy="166" rx="30" ry="6" fill="#f4d7d2" stroke="#b56a5e"/><ellipse cx="687" cy="152" rx="30" ry="6" fill="#f4d7d2" stroke="#b56a5e"/><ellipse cx="687" cy="138" rx="30" ry="6" fill="#f4d7d2" stroke="#b56a5e"/><rect x="731" y="150" width="12" height="38" fill="#fff" stroke="#9a8a78"/><path d="M737 150 C731 140 739 134 737 128 C745 138 743 146 737 150 Z" fill="#f39c12"/><text x="705" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#5b7fa6" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">CO2 5–10%</text><text x="705" y="232" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">燭罐或 CO2 培養箱</text><text x="705" y="250" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">例：傳染性鼻炎、RA、結核</text><line x1="610" y1="40" x2="610" y2="250" stroke="#d8cbb8" stroke-dasharray="4 4"/></svg><figcaption>圖 9　細菌對氧氣的需求（示意圖）。左邊三管是把菌接種在上層有氧、下層無氧的培養管裡，看長在哪一層；右邊是需要 CO2 的菌用燭罐或 CO2 培養箱培養。</figcaption></figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>類型</th><th>意思</th><th>期末例子</th><th>跟疾病或採檢的關係</th></tr></thead>
+          <tbody>
+            <tr><td>兼性厭氧</td><td>有氧、沒氧都能長</td><td>沙門氏菌、家禽霍亂（講義：好氧或厭氧皆可）；大腸桿菌、葡萄球菌（補充）</td><td>一般培養就長得出來</td></tr>
+            <tr><td><strong>嚴格厭氧</strong></td><td>碰到氧就長不好</td><td><strong>梭菌</strong>（肉毒「嚴格厭氧」，{W(W30, "bot", "第 30 份")}）</td><td>病發生在沒有氧的地方：腸道（壞死性腸炎、潰瘍性腸炎）、深部壞死組織（壞疽性皮膚炎）、腐屍與池底；培養要用厭氧條件</td></tr>
+            <tr><td>喜 CO2</td><td>要 5–10% CO2 才長得好</td><td>傳染性鼻炎（需 CO2，用燭罐）、RA（CO2 培養箱）、結核菌（5–10% CO2）</td><td>國考常考「在 CO2 下培養會抑制發育」這種反過來的錯誤敘述</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>期末細菌一覽<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>菌</th><th>革蘭氏／形態</th><th>芽孢</th><th>氧氣</th><th>MacConkey</th><th>要記的一點</th></tr></thead>
+          <tbody>
+            <tr><td><a href="week23_葡萄球菌感染症.html#section-etiology"><em>Staphylococcus aureus</em></a></td><td><strong>陽性</strong>球菌，葡萄串狀</td><td>無</td><td>兼性（補充）</td><td>不長</td><td>凝固酶陽性＝致病</td></tr>
+            <tr><td><a href="week24_沙門氏菌感染症.html#section-etiology"><em>Salmonella</em></a></td><td>陰性桿菌</td><td>無</td><td>好氧或厭氧皆可</td><td>長（無色，非乳糖發酵）</td><td>Pullorum、Gallinarum 無運動性（沒有鞭毛 H 抗原）</td></tr>
+            <tr><td><a href="week25_家禽結核病.html#section-etiology"><em>Mycobacterium avium</em></a></td><td><strong>抗酸性</strong>桿菌</td><td>無</td><td>5–10% CO2</td><td>—</td><td>含蛋培養基 7 天到 3 週</td></tr>
+            <tr><td><a href="week26_家禽霍亂.html#section-etiology"><em>Pasteurella multocida</em></a></td><td>陰性短桿菌，<strong>兩端濃染</strong></td><td>無</td><td>好氧或厭氧皆可</td><td><strong>不長</strong></td><td>陰性菌中少見對 penicillin 敏感</td></tr>
+            <tr><td><a href="week27_傳染性漿膜炎.html#section-etiology"><em>Riemerella anatipestifer</em></a></td><td>陰性桿菌，<strong>兩端濃染</strong></td><td>無</td><td><strong>喜 CO2</strong></td><td><strong>不長</strong></td><td>分離加 gentamicin、CO2 培養</td></tr>
+            <tr><td><a href="week28_傳染性鼻炎.html#section-etiology"><em>Avibacterium paragallinarum</em></a></td><td>陰性短桿菌</td><td>—</td><td><strong>需 CO2</strong></td><td>—</td><td>需 NAD（V 因子）、衛星現象</td></tr>
+            <tr><td><a href="week29_大腸桿菌症.html#section-etiology"><em>Escherichia coli</em></a></td><td>陰性桿菌，多數周鞭毛會動</td><td>無</td><td>兼性（補充）</td><td>長（<strong>粉紅</strong>）</td><td>EMB 金屬光澤</td></tr>
+            <tr><td><a href="week30_梭菌感染症.html#section-ue"><em>Clostridium</em> spp.</a></td><td><strong>陽性</strong>桿菌</td><td><strong>產芽孢</strong></td><td><strong>厭氧</strong></td><td>—</td><td>產外毒素；環境中芽孢長期存在</td></tr>
+            <tr><td><a href="week31_黴漿菌症.html#section-general"><em>Mycoplasma</em> spp.</a></td><td><strong>無細胞壁</strong></td><td>無</td><td>—</td><td>—</td><td>β-lactam 無效；煎蛋樣菌落</td></tr>
+            <tr><td><a href="week33_禽披衣菌病.html#section-etiology"><em>Chlamydia psittaci</em></a></td><td>絕對細胞內寄生</td><td>—</td><td>—</td><td>不長</td><td>雞胚、細胞培養</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>看表的方法：陽性只有兩個（葡萄球菌、梭菌），產芽孢與厭氧只有梭菌，<strong>其他細菌預設是陰性</strong>；再記住三個例外（結核菌抗酸、黴漿菌無細胞壁、披衣菌細胞內寄生）就夠了。</p>
+      <h3>練習題</h3>
+      <div class="quiz-item">
+        <div class="quiz-q">1. （國考 105-2 第 38 題）下列有關雛白痢的敘述，何者錯誤？</div>
+        <ul class="quiz-options"><li>(A) 菌體 O 抗原為病原的血清型分類依據</li><li>(B) 病原沒有鞭毛 H 抗原</li><li>(C) 病原為革蘭氏陽性菌</li><li>(D) 可藉卵感染</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 錯誤（本題答案）：<em>S.</em> Pullorum 是<strong>革蘭氏陰性</strong>桿菌（<a href="week24_沙門氏菌感染症.html#section-etiology">第 24 份</a>）。(A) 正確：O 抗原在陰性菌外膜的 LPS 上，是沙門氏菌分血清群的依據（見圖 6、上一個專題圖 1）。(B) 正確：Pullorum 無運動性，鞭毛失去功能，所以沒有 H 抗原。(D) 正確：雛白痢以經卵巢垂直傳播為主。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">2. （國考 105-2 第 24 題）下列有關 <em>Riemerella anatipestifer</em> 之敘述，何者錯誤？</div>
+        <ul class="quiz-options"><li>(A) 為革蘭氏陽性桿菌</li><li>(B) 初代分離時，可用血液培養基</li><li>(C) 於 1–5% CO2 條件下培養發育較佳</li><li>(D) 不具運動性</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(A)</div><p class="quiz-explain">(A) 錯誤（本題答案）：RA 是<strong>革蘭氏陰性</strong>、兩端濃染的桿菌（<a href="week27_傳染性漿膜炎.html#section-etiology">第 27 份</a>）。(B) 正確：分離用血液瓊脂（加 gentamicin）。(C) 正確：RA 喜 CO2。(D) 正確：無運動性。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">3. （國考 106-1 第 25 題）下列有關 <em>Avibacterium paragallinarum</em> 之敘述，何者錯誤？</div>
+        <ul class="quiz-options"><li>(A) 引起雞傳染性可利查</li><li>(B) 可採新鮮眼窩下竇內滲出物或氣管黏液進行培養</li><li>(C) 於 5% CO2 條件下培養會抑制發育</li><li>(D) 生化鑑定 catalase 陰性</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 錯誤（本題答案）：傳染性鼻炎菌<strong>需要</strong> 5–10% CO2 才長得好，不是被抑制（<a href="week28_傳染性鼻炎.html#section-etiology">第 28 份</a>）。(A) 正確：可利查（coryza）就是傳染性鼻炎。(B) 正確：用棉棒深入眶下竇採樣。(D) 正確：本菌 catalase 陰性（國考官方答案視為正確敘述）。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">4. （自編）下列哪一種菌是革蘭氏陰性，但<strong>不會</strong>在 MacConkey 培養基上生長？</div>
+        <ul class="quiz-options"><li>(A) <em>Escherichia coli</em></li><li>(B) <em>Salmonella</em> Pullorum</li><li>(C) <em>Pasteurella multocida</em></li><li>(D) <em>Staphylococcus aureus</em></li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 對：家禽霍亂菌是革蘭氏陰性，但不是腸內菌，MacConkey 不長（<a href="week26_家禽霍亂.html#section-etiology">第 26 份</a>）。(A) 錯：大腸桿菌在 MacConkey 長成粉紅色（乳糖發酵）。(B) 錯：沙門氏菌在 MacConkey 長成無色菌落（非乳糖發酵）。(D) 錯：葡萄球菌不長在 MacConkey，但它是<strong>革蘭氏陽性</strong>，不符合題目「陰性」的條件。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">5. （自編）關於「芽孢」，下列何者正確？</div>
+        <ul class="quiz-options"><li>(A) 梭菌產生芽孢是為了大量繁殖</li><li>(B) 球蟲卵囊的芽孢化需要厭氧環境</li><li>(C) 梭菌芽孢可在土壤、墊料與屍體中長期存活，一般消毒劑不易殺滅</li><li>(D) 葡萄球菌與大腸桿菌也會產生芽孢</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 對：芽孢耐乾、耐熱、耐消毒劑，所以梭菌病常是環境來源（<a href="week30_梭菌感染症.html#section-bot">第 30 份</a>；消毒劑部分為補充）。(A) 錯：一隻菌只形成一個芽孢，目的是休眠存活，不是繁殖。(B) 錯：球蟲卵囊芽孢化需要 25–30 °C、潮濕與<strong>氧氣</strong>（<a href="week32_原蟲感染症.html#section-coclife">第 32 份</a>），而且跟細菌芽孢是不同的東西。(D) 錯：期末範圍只有梭菌產芽孢；大腸桿菌講義明寫「不產芽孢」。</p></details>
+      </div>
+
+      <footer class="note-footer">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式診斷依據。</footer>
+    </div>
+
+    <div class="section" id="section-tests">
+      <div class="section-head"><div class="section-num">5</div><h2>鑑定與檢驗試驗：每個試驗到底在看什麼</h2></div>
+      <p class="section-desc">試驗分五類：看染色長相、看長在什麼培養基、看會做什麼化學反應（生化）、看抗體或抗原（血清學）、看核酸（PCR）；每個試驗都在回答一個「是或不是」的問題。（整理於 2026-12-21；牽涉：期末第 17–33 份（所有細菌病、病毒分離、抗體判讀））</p>
+
+      <div class="overview">
+        <div class="overview__title overview__title--kp">KEY POINTS</div>
+        <ol>
+          <li><strong>五類試驗，各回答一個問題</strong>：
+            <ol type="a">
+              <li><strong>染色</strong>：長什麼樣子？（革蘭氏、抗酸、兩端濃染）</li>
+              <li><strong>培養基</strong>：長不長得出來、長成什麼顏色？（MacConkey、XLD、EMB、血液瓊脂）</li>
+              <li><strong>生化試驗</strong>：會不會做某個化學反應？（凝固酶、甘露醇、catalase、oxidase、indole）</li>
+              <li><strong>血清學</strong>：血清裡有沒有抗體、有多少？（凝集、HI、ELISA、中和）</li>
+              <li><strong>分子診斷</strong>：有沒有這段核酸？（PCR、RT-PCR）</li>
+            </ol></li>
+          <li><strong>生化試驗的結果只有「＋」或「−」</strong>，所以要看<strong>表格</strong>：哪隻菌是＋、哪隻是−。考題常給一串結果問是哪隻菌。</li>
+          <li><strong>截圖這題</strong>：<em>S. aureus</em> 與 <em>S. epidermidis</em> 都是葡萄球菌，形狀、染色都一樣，只能靠<strong>凝固酶</strong>（會不會讓血漿凝固）和<strong>甘露醇</strong>（會不會發酵）分開；<em>S. aureus</em> 兩個都＋，而且<strong>凝固酶陽性＝致病</strong>（<a href="week23_葡萄球菌感染症.html#section-dx">第 23 份</a>）。</li>
+        </ol>
+      </div>
+      <h3>先看全貌：期末的細菌怎麼一路分下去<span class="lv lv-must">必考</span></h3>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 870 420" role="img" aria-label="期末細菌鑑定決策樹" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8c7763"/></marker></defs><rect x="330" y="12" width="200" height="40" rx="7" fill="#fff8e6" stroke="#8c7763" stroke-width="1.4"/><text x="430.0" y="36.2" text-anchor="middle" font-size="12" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">分離到細菌 → 先做革蘭氏染色</text><rect x="40" y="92" width="170" height="40" rx="7" fill="#efe4f7" stroke="#8c7763" stroke-width="1.4"/><text x="125.0" y="116.2" text-anchor="middle" font-size="12" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">革蘭氏陽性（紫）</text><rect x="345" y="92" width="170" height="40" rx="7" fill="#fbe6ec" stroke="#8c7763" stroke-width="1.4"/><text x="430.0" y="116.2" text-anchor="middle" font-size="12" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">革蘭氏陰性（紅）</text><rect x="650" y="84" width="210" height="56" rx="7" fill="#eef4f8" stroke="#8c7763" stroke-width="1.4"/><text x="755.0" y="101.525" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">革蘭氏染不出來的特例</text><text x="755.0" y="116.025" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">抗酸染色 → 結核菌</text><text x="755.0" y="130.525" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">無細胞壁 → 黴漿菌</text><path d="M380 52 L140 92" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><path d="M430 52 L430 92" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><path d="M480 52 L740 84" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="8" y="180" width="100" height="56" rx="7" fill="#efe4f7" stroke="#8c7763" stroke-width="1.4"/><text x="58.0" y="204.7" text-anchor="middle" font-size="12" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">球菌、葡萄串</text><text x="58.0" y="219.7" text-anchor="middle" font-size="12" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">β 溶血</text><rect x="116" y="180" width="100" height="56" rx="7" fill="#efe4f7" stroke="#8c7763" stroke-width="1.4"/><text x="166.0" y="204.7" text-anchor="middle" font-size="12" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">桿菌</text><text x="166.0" y="219.7" text-anchor="middle" font-size="12" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">產芽孢、厭氧</text><path d="M100 132 L58 180" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><path d="M150 132 L166 180" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="8" y="280" width="100" height="70" rx="7" fill="#fff" stroke="#8c7763" stroke-width="1.4"/><text x="58.0" y="297.275" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">葡萄球菌</text><text x="58.0" y="311.775" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">凝固酶＋</text><text x="58.0" y="326.275" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">甘露醇＋</text><text x="58.0" y="340.775" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">＝ S. aureus</text><rect x="116" y="280" width="100" height="70" rx="7" fill="#fff" stroke="#8c7763" stroke-width="1.4"/><text x="166.0" y="304.525" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">梭菌</text><text x="166.0" y="319.025" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">NE、UE、</text><text x="166.0" y="333.525" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">肉毒、GD</text><path d="M58 236 L58 280" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><path d="M166 236 L166 280" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><path d="M390 132 L330 180" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="349.5" y="146.0" width="21" height="17" rx="4" fill="#fbf8f2"/><text x="360.0" y="159.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">長</text><path d="M470 132 L560 180" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="498.0" y="146.0" width="34" height="17" rx="4" fill="#fbf8f2"/><text x="515.0" y="159.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">不長</text><rect x="260" y="180" width="150" height="40" rx="7" fill="#fbe6ec" stroke="#8c7763" stroke-width="1.4"/><text x="335.0" y="196.775" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">MacConkey 會長</text><text x="335.0" y="211.275" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">（腸內菌）</text><rect x="490" y="180" width="150" height="40" rx="7" fill="#fbe6ec" stroke="#8c7763" stroke-width="1.4"/><text x="565.0" y="196.775" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">MacConkey 不長</text><text x="565.0" y="211.275" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif"></text><path d="M300 220 L285 280" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="275.5" y="240.0" width="34" height="17" rx="4" fill="#fbf8f2"/><text x="292.5" y="253.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">粉紅</text><path d="M375 220 L395 280" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="368.0" y="240.0" width="34" height="17" rx="4" fill="#fbf8f2"/><text x="385.0" y="253.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">無色</text><rect x="225" y="280" width="115" height="70" rx="7" fill="#fff" stroke="#8c7763" stroke-width="1.4"/><text x="282.5" y="297.275" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">大腸桿菌</text><text x="282.5" y="311.775" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">乳糖發酵</text><text x="282.5" y="326.275" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">EMB 金屬光澤</text><text x="282.5" y="340.775" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">indole＋</text><rect x="350" y="280" width="115" height="70" rx="7" fill="#fff" stroke="#8c7763" stroke-width="1.4"/><text x="407.5" y="297.275" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">沙門氏菌</text><text x="407.5" y="311.775" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">不發酵乳糖</text><text x="407.5" y="326.275" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">XLD 紅帶黑心</text><text x="407.5" y="340.775" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">（H₂S）</text><path d="M520 220 L520 280" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="490.0" y="240.0" width="60" height="17" rx="4" fill="#fbf8f2"/><text x="520.0" y="253.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">兩端濃染</text><path d="M615 220 L690 280" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="616.0" y="240.0" width="73" height="17" rx="4" fill="#fbf8f2"/><text x="652.5" y="253.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">需 NAD</text><rect x="470" y="280" width="170" height="100" rx="7" fill="#fff" stroke="#8c7763" stroke-width="1.4"/><text x="555.0" y="305.85" text-anchor="middle" font-size="11" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">兩端濃染兩個怎麼分</text><text x="555.0" y="319.85" text-anchor="middle" font-size="11" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">家禽霍亂：indole＋、</text><text x="555.0" y="333.85" text-anchor="middle" font-size="11" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">ornithine＋、發酵葡萄糖</text><text x="555.0" y="347.85" text-anchor="middle" font-size="11" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">RA：oxidase＋、明膠液化＋、</text><text x="555.0" y="361.85" text-anchor="middle" font-size="11" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">不發酵醣、需 CO₂</text><rect x="650" y="280" width="150" height="70" rx="7" fill="#fff" stroke="#8c7763" stroke-width="1.4"/><text x="725.0" y="304.525" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">傳染性鼻炎</text><text x="725.0" y="319.025" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">需 V 因子（NAD）</text><text x="725.0" y="333.525" text-anchor="middle" font-size="11.5" font-weight="400" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">衛星現象、燭罐</text><text x="430" y="408" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">示意圖：只放期末講義的細菌；實際鑑定要多項試驗一起看</text></svg><figcaption>圖 10　期末細菌鑑定決策樹（示意圖）。每一個分岔就是一個試驗；試驗內容與結果整理自各週筆記，排成樹狀是整理者的安排。</figcaption></figure>
+      <h3>1. 染色：看長相<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>染色</th><th>在看什麼</th><th>結果怎麼讀</th><th>期末用在</th></tr></thead>
+          <tbody>
+            <tr><td><strong>革蘭氏染色</strong></td><td>細胞壁（見上一個專題）</td><td>紫＝陽性；紅＝陰性</td><td>所有細菌的第一步</td></tr>
+            <tr><td><strong>抗酸染色</strong>（石炭酸複紅）</td><td>細胞壁有沒有分枝桿菌酸</td><td>紅色細長桿菌＝抗酸性</td><td><a href="week25_家禽結核病.html#section-etiology">結核菌</a></td></tr>
+            <tr><td><strong>兩端濃染</strong>（bipolar，Wright 或 Giemsa）</td><td>菌的兩端特別深</td><td>像安全別針的短桿菌</td><td><a href="week26_家禽霍亂.html#section-etiology">家禽霍亂</a>、<a href="week27_傳染性漿膜炎.html#section-etiology">RA</a></td></tr>
+            <tr><td><strong>PAS、GMS</strong></td><td>黴菌的細胞壁多醣</td><td>PAS 紫紅、GMS 黑色的菌絲</td><td><a href="week13_黴菌感染症.html#section-asplesion">麴菌、念珠菌</a></td></tr>
+            <tr><td><strong>血液抹片</strong></td><td>血球裡有沒有原蟲</td><td>紅血球或白血球裡的配子體</td><td><a href="week32_原蟲感染症.html#section-leucolesion">白冠病</a></td></tr>
+            <tr><td><strong>糞便浮游法</strong></td><td>把比重輕的卵囊浮上來</td><td>看到卵囊；比直接法敏感</td><td><a href="week32_原蟲感染症.html#section-cocdx">球蟲</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>2. 培養基：長不長、長成什麼樣<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>培養基</th><th>原理</th><th>結果</th><th>期末用在</th></tr></thead>
+          <tbody>
+            <tr><td><strong>血液瓊脂</strong>（blood agar）</td><td>營養豐富，幾乎都長；可看溶血</td><td><strong>β 溶血</strong>：菌落周圍完全透明（葡萄球菌）；α：綠色；γ：不溶血（腸球菌）</td><td>葡萄球菌、家禽霍亂、RA（＋gentamicin、CO<sub>2</sub>）</td></tr>
+            <tr><td><strong>MacConkey</strong></td><td>膽鹽與結晶紫抑制陽性菌（補充）；含乳糖與指示劑</td><td><strong>粉紅＝發酵乳糖</strong>（大腸桿菌）；<strong>無色＝不發酵</strong>（沙門氏菌）；<strong>不長</strong>：陽性菌、家禽霍亂、RA</td><td><a href="week29_大腸桿菌症.html#section-etiology">大腸桿菌</a>、<a href="week24_沙門氏菌感染症.html#section-dx">沙門氏菌</a></td></tr>
+            <tr><td><strong>XLD</strong></td><td>選擇沙門氏菌；H<sub>2</sub>S 讓菌落中心變黑（補充）</td><td><strong>紅色帶黑色中心</strong>＝沙門氏菌</td><td>沙門氏菌</td></tr>
+            <tr><td><strong>EMB</strong>、Tergitol-7</td><td>乳糖發酵的指示培養基</td><td>大腸桿菌：EMB <strong>暗綠金屬光澤</strong>、Tergitol-7 黃</td><td>大腸桿菌</td></tr>
+            <tr><td><strong>含蛋培養基</strong></td><td>結核菌要蛋黃的脂質，長很慢</td><td>7 天到 3 週才長</td><td>結核菌</td></tr>
+            <tr><td><strong>黴漿菌培養基</strong></td><td>黴漿菌沒有細胞壁、要特殊營養</td><td>37 °C 3–5 天、<strong>煎蛋樣菌落</strong></td><td>MG、MS</td></tr>
+            <tr><td><strong>交叉劃線＋燭罐</strong></td><td>傳染性鼻炎菌需要 <strong>NAD（V 因子）</strong>；葡萄球菌會提供 NAD（補充）</td><td>只在葡萄球菌劃線旁長出小菌落＝<strong>衛星現象</strong></td><td><a href="week28_傳染性鼻炎.html#section-dx">傳染性鼻炎</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>3. 生化試驗：會不會做某個反應<span class="lv lv-must">必考</span></h3>
+      <p>白話版：把菌放進含某種物質的試劑，看它<strong>有沒有某個酵素</strong>，或<strong>能不能吃某種糖</strong>。每一個試驗都只有＋或−。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>試驗</th><th>在看什麼（補充說明原理）</th><th>期末講義的結果</th></tr></thead>
+          <tbody>
+            <tr><td><strong>凝固酶（coagulase）</strong></td><td>菌會不會讓血漿凝固（把纖維蛋白原變成纖維蛋白）</td><td><em>S. aureus</em> <strong>＋</strong>（＝致病）；其他葡萄球菌 −</td></tr>
+            <tr><td><strong>甘露醇（mannitol）發酵</strong></td><td>會不會分解甘露醇產酸（甘露醇鹽瓊脂會變黃，補充）</td><td><em>S. aureus</em> ＋；<em>S. epidermidis</em> −（補充）</td></tr>
+            <tr><td><strong>catalase</strong></td><td>滴雙氧水，會不會冒泡（分解 H<sub>2</sub>O<sub>2</sub>）</td><td>家禽霍亂 ＋；RA ＋；傳染性鼻炎 −（國考 106-1 #25）</td></tr>
+            <tr><td><strong>oxidase</strong></td><td>有沒有細胞色素氧化酶，試紙會變紫（補充）</td><td>RA ＋</td></tr>
+            <tr><td><strong>indole</strong></td><td>能不能把色胺酸分解成吲哚（加試劑變紅，補充）</td><td>大腸桿菌 ＋；家禽霍亂 ＋</td></tr>
+            <tr><td><strong>H<sub>2</sub>S</strong></td><td>會不會產生硫化氫（變黑）</td><td>大腸桿菌 −；沙門氏菌在 XLD 黑心（補充）</td></tr>
+            <tr><td><strong>ornithine decarboxylase</strong></td><td>能不能分解鳥胺酸</td><td>家禽霍亂 ＋；雛白痢 ＋、家禽傷寒 −</td></tr>
+            <tr><td><strong>糖發酵</strong></td><td>能不能吃某種糖、產不產氣</td><td>雛白痢：葡萄糖產氣；家禽傷寒：不產氣、maltose 與 dulcitol ＋；家禽霍亂：葡萄糖、蔗糖 ＋；RA：<strong>不發酵醣類</strong></td></tr>
+            <tr><td><strong>明膠液化</strong></td><td>會不會分解明膠</td><td>RA ＋</td></tr>
+            <tr><td>urease</td><td>會不會分解尿素</td><td>大腸桿菌 −</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:.9em; color:var(--fg-muted);">結果欄整理自第 23、24、26、27、28、29 份筆記；「原理」欄與標補充的項目是講義以外的說明。<em>S. epidermidis</em> 甘露醇陰性是一般微生物學的知識，講義只寫「凝固酶、甘露醇試驗」。</p>
+      <h3>4. 血清學：測抗體（或抗原）<span class="lv lv-must">必考</span></h3>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 880 252" role="img" aria-label="凝集、HA、HI、ELISA 原理示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><text x="110" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">凝集反應</text><text x="330" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">HA</text><text x="550" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">HI</text><text x="770" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">ELISA</text><text x="110" y="46" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">測血清裡的抗體</text><text x="330" y="46" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">看病毒會不會黏紅血球</text><text x="550" y="46" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">用 HA 反過來測抗體</text><text x="770" y="46" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">用酵素顏色定量抗體</text><rect x="20" y="70" width="80" height="80" rx="8" fill="#f6efe4" stroke="#b9a68f"/><circle cx="41.3" cy="95.5" r="2.6" fill="#5b4a3a"/><circle cx="43.2" cy="96.2" r="2.6" fill="#5b4a3a"/><circle cx="46.8" cy="89.8" r="2.6" fill="#5b4a3a"/><circle cx="38.2" cy="99.0" r="2.6" fill="#5b4a3a"/><circle cx="41.6" cy="91.8" r="2.6" fill="#5b4a3a"/><circle cx="51.9" cy="94.6" r="2.6" fill="#5b4a3a"/><circle cx="49.7" cy="94.7" r="2.6" fill="#5b4a3a"/><circle cx="46.9" cy="90.8" r="2.6" fill="#5b4a3a"/><circle cx="46.9" cy="99.4" r="2.6" fill="#5b4a3a"/><circle cx="74.3" cy="114.9" r="2.6" fill="#5b4a3a"/><circle cx="76.4" cy="106.8" r="2.6" fill="#5b4a3a"/><circle cx="77.6" cy="113.1" r="2.6" fill="#5b4a3a"/><circle cx="71.2" cy="106.4" r="2.6" fill="#5b4a3a"/><circle cx="79.1" cy="111.7" r="2.6" fill="#5b4a3a"/><circle cx="77.1" cy="116.5" r="2.6" fill="#5b4a3a"/><circle cx="77.0" cy="117.1" r="2.6" fill="#5b4a3a"/><circle cx="72.5" cy="115.6" r="2.6" fill="#5b4a3a"/><circle cx="73.2" cy="117.2" r="2.6" fill="#5b4a3a"/><circle cx="59.3" cy="125.2" r="2.6" fill="#5b4a3a"/><circle cx="48.9" cy="126.6" r="2.6" fill="#5b4a3a"/><circle cx="60.5" cy="129.2" r="2.6" fill="#5b4a3a"/><circle cx="55.8" cy="127.6" r="2.6" fill="#5b4a3a"/><circle cx="54.1" cy="128.6" r="2.6" fill="#5b4a3a"/><circle cx="51.9" cy="131.0" r="2.6" fill="#5b4a3a"/><circle cx="55.2" cy="134.9" r="2.6" fill="#5b4a3a"/><circle cx="56.5" cy="135.1" r="2.6" fill="#5b4a3a"/><circle cx="59.0" cy="135.9" r="2.6" fill="#5b4a3a"/><text x="60" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">陽性：結塊</text><rect x="120" y="70" width="80" height="80" rx="8" fill="#f6efe4" stroke="#b9a68f"/><circle cx="171.6" cy="87.1" r="2.2" fill="#5b4a3a"/><circle cx="184.5" cy="141.6" r="2.2" fill="#5b4a3a"/><circle cx="187.5" cy="114.7" r="2.2" fill="#5b4a3a"/><circle cx="174.5" cy="90.4" r="2.2" fill="#5b4a3a"/><circle cx="182.5" cy="115.0" r="2.2" fill="#5b4a3a"/><circle cx="145.4" cy="80.3" r="2.2" fill="#5b4a3a"/><circle cx="184.1" cy="143.3" r="2.2" fill="#5b4a3a"/><circle cx="132.0" cy="130.4" r="2.2" fill="#5b4a3a"/><circle cx="153.9" cy="86.3" r="2.2" fill="#5b4a3a"/><circle cx="146.0" cy="128.3" r="2.2" fill="#5b4a3a"/><circle cx="185.3" cy="79.0" r="2.2" fill="#5b4a3a"/><circle cx="167.8" cy="79.1" r="2.2" fill="#5b4a3a"/><circle cx="174.9" cy="98.5" r="2.2" fill="#5b4a3a"/><circle cx="185.9" cy="142.7" r="2.2" fill="#5b4a3a"/><circle cx="160.4" cy="143.9" r="2.2" fill="#5b4a3a"/><circle cx="147.1" cy="81.2" r="2.2" fill="#5b4a3a"/><circle cx="166.8" cy="78.1" r="2.2" fill="#5b4a3a"/><circle cx="139.4" cy="103.7" r="2.2" fill="#5b4a3a"/><circle cx="167.5" cy="86.6" r="2.2" fill="#5b4a3a"/><circle cx="128.9" cy="135.0" r="2.2" fill="#5b4a3a"/><circle cx="147.3" cy="141.2" r="2.2" fill="#5b4a3a"/><circle cx="187.0" cy="101.7" r="2.2" fill="#5b4a3a"/><circle cx="157.3" cy="111.4" r="2.2" fill="#5b4a3a"/><circle cx="169.8" cy="116.5" r="2.2" fill="#5b4a3a"/><circle cx="164.0" cy="118.2" r="2.2" fill="#5b4a3a"/><circle cx="190.0" cy="110.5" r="2.2" fill="#5b4a3a"/><text x="160" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">陰性：均勻</text><text x="110" y="196" text-anchor="middle" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">抗原（死菌）＋血清</text><text x="110" y="212" text-anchor="middle" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">有抗體 → 菌被黏成塊</text><text x="110" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">沙門氏菌、MG、MS</text><circle cx="290" cy="110" r="24" fill="#fff" stroke="#9a8a78" stroke-width="1.5"/><circle cx="290" cy="110" r="21" fill="#e9a5a5" opacity=".85"/><circle cx="370" cy="110" r="24" fill="#fff" stroke="#9a8a78" stroke-width="1.5"/><circle cx="370" cy="110" r="7" fill="#b3262b"/><text x="290" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">有病毒：</text><text x="290" y="167" text-anchor="middle" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">紅血球被拉成網、</text><text x="290" y="182" text-anchor="middle" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">平鋪</text><text x="370" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">沒病毒：</text><text x="370" y="167" text-anchor="middle" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">紅血球沉成</text><text x="370" y="182" text-anchor="middle" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">一顆紅點</text><text x="330" y="212" text-anchor="middle" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">尿囊液做 HA，陽性代表</text><text x="330" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">ND、AI 這類病毒</text><circle cx="510" cy="110" r="24" fill="#fff" stroke="#9a8a78" stroke-width="1.5"/><circle cx="510" cy="110" r="7" fill="#b3262b"/><circle cx="590" cy="110" r="24" fill="#fff" stroke="#9a8a78" stroke-width="1.5"/><circle cx="590" cy="110" r="21" fill="#e9a5a5" opacity=".85"/><text x="510" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">血清＋病毒：</text><text x="510" y="167" text-anchor="middle" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">抗體擋住病毒</text><text x="510" y="182" text-anchor="middle" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">→ 紅點＝抑制</text><text x="590" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">稀釋太多：</text><text x="590" y="167" text-anchor="middle" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">抗體不夠</text><text x="590" y="182" text-anchor="middle" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">→ 又平鋪</text><text x="550" y="212" text-anchor="middle" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">還能抑制的最高稀釋倍數</text><text x="550" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">＝ HI 力價（ND、AI）</text><rect x="702" y="80" width="36" height="60" rx="6" fill="#fff" stroke="#9a8a78" stroke-width="1.4"/><rect x="704" y="104" width="32" height="34" rx="4" fill="#e0a020" opacity="0.15"/><rect x="752" y="80" width="36" height="60" rx="6" fill="#fff" stroke="#9a8a78" stroke-width="1.4"/><rect x="754" y="104" width="32" height="34" rx="4" fill="#e0a020" opacity="0.45"/><rect x="802" y="80" width="36" height="60" rx="6" fill="#fff" stroke="#9a8a78" stroke-width="1.4"/><rect x="804" y="104" width="32" height="34" rx="4" fill="#e0a020" opacity="0.8"/><text x="770" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">顏色越深＝抗體越多</text><text x="770" y="180" text-anchor="middle" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">盤底塗抗原 → 加血清 →</text><text x="770" y="196" text-anchor="middle" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">加酵素標記二抗 → 呈色</text><text x="770" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">大多數病的抗體判讀</text><line x1="220" y1="16" x2="220" y2="244" stroke="#d8cbb8" stroke-dasharray="4 4"/><line x1="440" y1="16" x2="440" y2="244" stroke="#d8cbb8" stroke-dasharray="4 4"/><line x1="660" y1="16" x2="660" y2="244" stroke="#d8cbb8" stroke-dasharray="4 4"/></svg><figcaption>圖 11　四種常見血清學試驗的原理（示意圖）。凝集與 ELISA 直接測抗體；HA 是看病毒會不會黏紅血球，HI 再用這個現象反過來測抗體。</figcaption></figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>試驗</th><th>怎麼做（白話）</th><th>陽性長怎樣</th><th>期末用在</th></tr></thead>
+          <tbody>
+            <tr><td><strong>全血凝集</strong></td><td>在現場滴一滴雞血加染色抗原</td><td>幾分鐘內出現顆粒</td><td>雛白痢、家禽傷寒（<strong>不能用於火雞、鴨</strong>）</td></tr>
+            <tr><td><strong>平板凝集（SPA）</strong></td><td>血清加抗原在玻片上搖</td><td>出現凝集顆粒；MG：雞 2 分鐘、火雞 3 分鐘內</td><td>沙門氏菌初篩、MG、MS</td></tr>
+            <tr><td><strong>試管凝集</strong></td><td>血清稀釋後加抗原，37 °C 過夜</td><td><strong>顆粒沉積、上清透明</strong></td><td>沙門氏菌確認</td></tr>
+            <tr><td><strong>HA（血球凝集）</strong></td><td>病毒液加紅血球</td><td>紅血球平鋪成網（沒沉成紅點）</td><td>尿囊液裡有沒有 ND、AI 這類病毒</td></tr>
+            <tr><td><strong>HI（血球凝集抑制）</strong></td><td>血清稀釋後先加病毒、再加紅血球</td><td>抗體擋住病毒 → 紅血球沉成紅點；還能擋住的最高倍數＝力價</td><td>ND、AI 抗體；傳染性鼻炎分型</td></tr>
+            <tr><td><strong>ELISA</strong></td><td>盤底塗抗原，加血清，再加酵素標記抗體呈色</td><td>顏色越深抗體越多（機器讀數值）</td><td>多數病的抗體判讀；家禽霍亂評估疫苗</td></tr>
+            <tr><td><strong>中和試驗（VN）</strong></td><td>血清與病毒混合後接種雞胚或細胞</td><td>細胞或雞胚沒事＝抗體中和了病毒</td><td>aMPV、水禽小病毒</td></tr>
+            <tr><td><strong>IFA、FA</strong></td><td>用螢光標記的抗體去找組織裡的抗原</td><td>螢光顯微鏡下發亮</td><td>DVH 肝、DVE、水禽小病毒</td></tr>
+            <tr><td>間接血球凝集、瓊脂擴散</td><td>用來<strong>分型</strong></td><td>—</td><td>家禽霍亂莢膜型（A–F）、菌體型（1–16）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:.9em; color:var(--fg-muted);">補充：HI、力價、母源抗體怎麼判讀在第 17、18 份筆記；「力價」就是「稀釋到多少倍還有反應」，例如 HI 64× 表示稀釋 64 倍還能抑制。aMPV 不凝集紅血球，所以不能用 HA／HI（第 19 份）。</p>
+      <h3>5. 病毒分離與分子診斷<span class="lv lv-know">理解</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>在看什麼</th><th>期末例子</th></tr></thead>
+          <tbody>
+            <tr><td><strong>雞胚接種</strong>：CAM（絨毛尿囊膜）、尿囊腔（AC）、卵黃囊（YS）</td><td>病毒在雞胚裡複製造成的變化</td><td>禽痘 CAM <strong>痘斑（pock）</strong>；DVH 胚胎肝綠色化；MG 用 7 日齡卵黃囊</td></tr>
+            <tr><td><strong>氣管環器官培養（TOC）</strong></td><td>切一段氣管環養著，看<strong>纖毛會不會停止擺動</strong></td><td>aMPV</td></tr>
+            <tr><td><strong>細胞培養</strong></td><td>細胞病變（CPE）</td><td>DVE 鴨胚纖維母細胞 2–4 天 CPE</td></tr>
+            <tr><td><strong>PCR／RT-PCR</strong></td><td>有沒有這段 DNA／RNA（RNA 病毒先反轉錄）</td><td>aMPV、HNEG、披衣菌、RA 16S rRNA 645 bp</td></tr>
+            <tr><td><strong>多引子 PCR</strong></td><td>一次放好幾組引子，看片段大小分病原</td><td>AI 330、ND 534、IB 619、ILT 797 bp（第 37 份）</td></tr>
+            <tr><td><strong>real-time PCR 的 ct 值</strong></td><td>要幾個循環才偵測到；<strong>ct 越小，核酸越多</strong></td><td>越南病例 AI ct 28、ND ct 33（第 37 份）</td></tr>
+            <tr><td>PCR-RFLP、定序</td><td>把 PCR 產物切開或定序比對，分型</td><td>水禽小病毒；IB 株別</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>回到截圖這題<span class="lv lv-must">必考</span></h3>
+      <p>題目問「區別 <em>S. aureus</em> 與 <em>S. epidermidis</em>」：兩隻都是革蘭氏陽性球菌、都長在血液瓊脂上，<strong>染色與培養分不開</strong>，所以要用<strong>生化試驗</strong>。<strong>凝固酶</strong>是最關鍵的：家禽只有凝固酶陽性的 <em>S. aureus</em> 被認為有致病性，分離到葡萄球菌不等於致病，要看凝固酶（第 23 份）。其他選項：抗酸染色是結核菌（染色類）、HI 是病毒抗體（血清學類）、衛星現象是傳染性鼻炎（培養類），各屬不同的類別、用在不同的病。</p>
+      <h3>練習題</h3>
+      <div class="quiz-item">
+        <div class="quiz-q">1. （自編）分離到一株革蘭氏陰性桿菌：MacConkey 上長出粉紅色菌落、EMB 有金屬光澤、indole 陽性。最可能是？</div>
+        <ul class="quiz-options"><li>(A) 沙門氏菌</li><li>(B) 大腸桿菌</li><li>(C) 家禽霍亂菌</li><li>(D) 傳染性鼻炎菌</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：粉紅＝發酵乳糖；EMB 金屬光澤、indole 陽性都是大腸桿菌（<a href="week29_大腸桿菌症.html#section-etiology">第 29 份</a>）。(A) 錯：沙門氏菌在 MacConkey 是<strong>無色</strong>（不發酵乳糖）。(C) 錯：家禽霍亂菌雖然 indole 陽性，但 MacConkey <strong>不長</strong>。(D) 錯：傳染性鼻炎菌需要 NAD，一般 MacConkey 長不出來。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">2. （自編）「衛星現象」是用來鑑定哪一種細菌？其原理是？</div>
+        <ul class="quiz-options"><li>(A) 葡萄球菌；它會溶血</li><li>(B) 傳染性鼻炎菌；它需要葡萄球菌提供的 NAD（V 因子）</li><li>(C) 大腸桿菌；它會發酵乳糖</li><li>(D) 結核菌；它需要蛋黃</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：與葡萄球菌交叉劃線、放燭罐，傳染性鼻炎菌只在葡萄球菌旁長出小菌落（<a href="week28_傳染性鼻炎.html#section-dx">第 28 份</a>）；「葡萄球菌提供 NAD」是補充說明的原理。(A) 錯：葡萄球菌是被利用的那隻（提供 NAD），不是被鑑定的。(C) 錯：乳糖發酵看 MacConkey，不是衛星現象。(D) 錯：結核菌用含蛋培養基，跟衛星現象無關。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">3. （自編）HI 試驗中，血清稀釋到 64 倍時，孔底的紅血球仍沉成一個紅點；稀釋到 128 倍時，紅血球平鋪。這個血清的 HI 力價是？</div>
+        <ul class="quiz-options"><li>(A) 32×</li><li>(B) 64×</li><li>(C) 128×</li><li>(D) 0，因為最後平鋪了</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：紅點＝抗體擋住病毒（抑制），還能抑制的最高稀釋倍數就是力價（見圖 11）。(A) 錯：32× 也會抑制，但不是「最高」。(C) 錯：128× 平鋪表示抗體已經不夠，沒有抑制。(D) 錯：平鋪只代表那個稀釋度抗體不夠，前面有抑制就有抗體。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">4. （自編）下列哪一個是「看核酸」的檢驗？</div>
+        <ul class="quiz-options"><li>(A) 全血凝集試驗</li><li>(B) 凝固酶試驗</li><li>(C) 多引子 RT-PCR</li><li>(D) ELISA</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 對：RT-PCR 偵測病毒 RNA（<a href="week37_病例討論二.html#section-resp">第 37 份</a>）。(A) 錯：全血凝集測<strong>抗體</strong>（血清學）。(B) 錯：凝固酶是<strong>生化試驗</strong>，看細菌的酵素。(D) 錯：ELISA 測<strong>抗體</strong>（或抗原），是血清學。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">5. （國考 106-1 第 25 題）下列有關 <em>Avibacterium paragallinarum</em> 之敘述，何者錯誤？</div>
+        <ul class="quiz-options"><li>(A) 引起雞傳染性可利查</li><li>(B) 可採新鮮眼窩下竇內滲出物或氣管黏液進行培養</li><li>(C) 於 5% CO<sub>2</sub> 條件下培養會抑制發育</li><li>(D) 生化鑑定 catalase 陰性</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 錯誤（本題答案）：傳染性鼻炎菌<strong>需要</strong> CO<sub>2</sub>（燭罐、5–10% CO<sub>2</sub>）（<a href="week28_傳染性鼻炎.html#section-etiology">第 28 份</a>）。(A) 正確：可利查就是 coryza。(B) 正確：棉棒深入鼻竇採樣才是純菌。(D) 正確：本菌 catalase 陰性（官方視為正確敘述）；對照家禽霍亂、RA 是 catalase 陽性。</p></details>
+      </div>
+
+      <footer class="note-footer">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式診斷依據。</footer>
+    </div>
+
+    <div class="section" id="section-maternal">
+      <div class="section-head"><div class="section-num">6</div><h2>移行抗體（母源抗體）：什麼是、為什麼疫苗要等它掉</h2></div>
+      <p class="section-desc">移行抗體是母雞經蛋傳給小雞的抗體，幫小雞擋感染，卻也會把活毒疫苗中和掉；它每 4 天減半，所以疫苗要打在「母源抗體掉下去、又還沒空窗太久」的時間。（整理於 2026-12-21；牽涉：期末第 11、16、17、18、19、21 份；期中第 10 份；第 35、36 份）</p>
+
+      <div class="overview">
+        <div class="overview__title overview__title--kp">KEY POINTS</div>
+        <ol>
+          <li><strong>移行抗體＝母源抗體（maternal antibody）</strong>：講義有的寫「移行抗體」（水禽、CIA），有的寫「母源抗體」，是同一件事：<strong>母雞把自己的抗體放進蛋裡，小雞孵出時就帶著</strong>，這是小雞<strong>被動免疫</strong>（不是自己做的）。</li>
+          <li><strong>好處</strong>：保護小雞度過最脆弱的前幾週。<strong>壞處</strong>：它會<strong>中和活毒疫苗</strong>，疫苗打進去還沒複製就被擋掉，等於白打（<a href="week16_禽類免疫系統.html#section-maternal">第 16 份</a>）。</li>
+          <li><strong>它一直掉</strong>：半衰期約 <strong>4 天</strong>，<strong>3–4 週齡幾乎歸零</strong>（<a href="week17_疫苗與疫苗接種.html#section-maternal">第 17 份</a>）。掉到保護不了、自己的疫苗抗體又還沒上來，中間就是<strong>保護缺口</strong>。</li>
+          <li><strong>所以有「時機的兩難」</strong>：太早打被中和；太晚打落在缺口。有移行抗體就<strong>延後</strong>接種，沒有就可以早打；也可以反過來<strong>打母雞，讓母源抗體保護小雞</strong>（CIA、DVH 的種鴨）。</li>
+        </ol>
+      </div>
+      <h3>什麼是移行抗體？怎麼傳？<span class="lv lv-must">必考</span></h3>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 880 285" role="img" aria-label="移行（母源）抗體傳遞與保護缺口示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8c7763"/></marker></defs><text x="215" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">① 母雞怎麼把抗體傳給小雞</text><ellipse cx="90" cy="130" rx="46" ry="58" fill="#fdf3dc" stroke="#9c6b2f" stroke-width="2"/><ellipse cx="90" cy="142" rx="24" ry="26" fill="#f6c94a" stroke="#b08414"/><text x="90" y="147" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5a3c00" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">IgY</text><text x="90" y="100" text-anchor="middle" font-size="11.5" font-weight="400" fill="#7a5a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">蛋白</text><text x="90" y="112" text-anchor="middle" font-size="11" font-weight="400" fill="#7a5a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">IgA、IgM</text><text x="90" y="208" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">卵黃：IgY（濃度常高於母雞）</text><text x="90" y="222" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">蛋白：IgA、IgM（輸卵管加入）</text><path d="M142 142 L196 142" stroke="#8c7763" stroke-width="2" marker-end="url(#ar7)"/><text x="169" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">胚胎吸收</text><text x="169" y="160" text-anchor="middle" font-size="10" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">第 7 天起</text><circle cx="262" cy="118" r="34" fill="#fff5d6" stroke="#9c6b2f" stroke-width="2"/><circle cx="262" cy="150" r="38" fill="#fff5d6" stroke="#9c6b2f" stroke-width="2"/><text x="262" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">小雞</text><text x="262" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">血液：IgY</text><text x="262" y="168" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">腸道：IgM、IgA</text><text x="262" y="208" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">孵出前 3 天大量吸收</text><text x="262" y="222" text-anchor="middle" font-size="10.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">孵出後 2 天齡最高</text><line x1="340" y1="40" x2="340" y2="236" stroke="#d8cbb8" stroke-dasharray="4 4"/><text x="610" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">② 母源抗體一路掉，疫苗抗體還沒起來 → 保護缺口</text><path d="M380 60 L380 210 L820 210" stroke="#8c7763" stroke-width="1.6" fill="none"/><text x="374" y="64" text-anchor="end" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">抗體</text><text x="820" y="226" text-anchor="end" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">日齡 →</text><line x1="380" y1="158" x2="820" y2="158" stroke="#2e7d32" stroke-width="1.4" stroke-dasharray="6 4"/><text x="824" y="162" text-anchor="start" font-size="10.5" font-weight="700" fill="#2e7d32" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">保護力</text><path d="M380 70 L440 110 L500 144 L560 166 L620 186 L680 198" stroke="#c0392b" stroke-width="3" fill="none"/><text x="400" y="70" text-anchor="start" font-size="11.5" font-weight="700" fill="#c0392b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">母源抗體（被動）</text><path d="M530 206 L595 190 L660 148 L720 110 L800 90" stroke="#2e6da4" stroke-width="3" fill="none" stroke-dasharray="8 4"/><text x="680" y="82" text-anchor="start" font-size="11.5" font-weight="700" fill="#2e6da4" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">疫苗抗體（主動）</text><rect x="570" y="158" width="72" height="52" fill="#f5b7b1" opacity=".45"/><text x="606.0" y="188" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a93226" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">缺口</text><text x="606.0" y="202" text-anchor="middle" font-size="10.5" font-weight="400" fill="#a93226" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">沒有保護</text><text x="440" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">太早打：活毒被母源抗體中和</text><text x="720" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="#2e6da4" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">太晚打：落在缺口裡</text><path d="M440 212 L440 232" stroke="#c0392b" stroke-width="1.6" marker-end="url(#ar7)"/><text x="380" y="262" text-anchor="start" font-size="10.5" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">半衰期約 4 天：每 4 天減半；3–4 週齡幾乎歸零（第 16、17 份講義）</text></svg><figcaption>圖 12　左：母雞把抗體放進蛋，小雞孵化前吸收（<a class="pdf-link" href="pdf/禽類免疫系統.pdf#page=21">p.21</a>、<a class="pdf-link" href="pdf/禽類免疫系統.pdf#page=22">p.22</a>）。右：母源抗體（紅）逐日下降、疫苗抗體（藍）慢慢上升，中間的空窗是保護缺口（示意圖，曲線形狀為示意，不是講義的實測值）。</figcaption></figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>抗體</th><th>蛋裡的位置</th><th>小雞怎麼拿到</th><th>小雞體內</th></tr></thead>
+          <tbody>
+            <tr><td><strong>IgY</strong></td><td><strong>卵黃</strong>（濃度常高於母雞）</td><td>胚胎從卵黃吸收</td><td><strong>血液循環</strong></td></tr>
+            <tr><td><strong>IgM、IgA</strong></td><td><strong>蛋白</strong>（蛋經過輸卵管時加入）</td><td>蛋白擴散進羊水，胚胎吞羊水</td><td><strong>腸道</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>胚胎<strong>第 7 天</strong>開始吸收，<strong>孵出前 3 天大量吸收</strong>，<strong>孵出後 2 天齡最高</strong>（<a class="pdf-link" href="pdf/禽類免疫系統.pdf#page=22">p.22</a>）。</li>
+        <li>這是<strong>被動免疫</strong>：抗體是借來的，小雞自己的免疫系統還沒學過這個病原，所以會用完。</li>
+      </ul>
+      <h3>它有多久？掉得多快？<span class="lv lv-must">必考</span></h3>
+      <ul>
+        <li><strong>半衰期約 4 天</strong>；ND 的 HI 力價 1–3 日齡 64×、7 日齡 32×、11 日齡 16×、15 日齡 8×、19 日齡 4×（每 4 天減半）；<strong>3–4 週齡幾乎等於 0</strong>（<a href="week17_疫苗與疫苗接種.html#section-maternal">第 17 份</a>；<a href="week16_禽類免疫系統.html#section-maternal">第 16 份</a>）。</li>
+        <li>肉雞 ELISA 例：Day 1 約 3,285、Day 9 約 1,784、Day 13 約 589、Day 17 以後約 100–200、Day 29 約 41（<a href="week16_禽類免疫系統.html#section-maternal">第 16 份</a>）。</li>
+        <li>所以<strong>1 週齡時各種抗體都很高，是母源抗體，不代表小雞被感染</strong>（<a href="week18_雞血清抗體力價判讀.html#section-dx">第 18 份</a>；<a href="week35_器官系統疾病診斷.html#section-nervous">第 35 份：ND 抗體 256×、512× 的歪頭小雞</a>）。</li>
+      </ul>
+      <h3>為什麼會把活毒疫苗中和掉？<span class="lv lv-know">理解</span></h3>
+      <p>活毒疫苗要<strong>在小雞體內複製</strong>，免疫系統才會看到它並產生記憶。如果血液裡已經有大量抗體，抗體會<strong>先把疫苗病毒黏住、擋掉</strong>（就像中和試驗），疫苗毒還沒複製就被清除，小雞自己的免疫系統沒被刺激到（補充：機轉是一般免疫學知識，講義寫「母源抗體會中和活毒疫苗」）。死毒疫苗本來就不複製，也會被抗體影響，但講義重點放在活毒。</p>
+      <h3>怎麼用：看病決定「打誰、什麼時候打」<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>病</th><th>依賴母源抗體保護嗎</th><th>講義怎麼做</th><th>來源</th></tr></thead>
+          <tbody>
+            <tr><td><strong>IBD</strong></td><td><strong>最依賴、最受干擾</strong>（+++）</td><td>依母源抗體力價選接種日齡；<strong>早期感染會抑制免疫</strong>；強毒（vvIBDV、variant）可在母源抗體仍高時突破</td><td><a href="week17_疫苗與疫苗接種.html#section-maternal">第 17 份</a></td></tr>
+            <tr><td>ND、Reo、AE</td><td>++</td><td>干擾程度 IBD、AE &gt; ND &gt; IB &gt; ILT</td><td><a href="week17_疫苗與疫苗接種.html#section-maternal">第 17 份</a></td></tr>
+            <tr><td>IB</td><td>+（較不受干擾）</td><td><strong>依需要可隨時免疫</strong></td><td><a href="week17_疫苗與疫苗接種.html#section-maternal">第 17 份</a></td></tr>
+            <tr><td>黴漿菌、禽痘、ILT</td><td>−（不靠母源抗體）</td><td>—</td><td><a href="week17_疫苗與疫苗接種.html#section-maternal">第 17 份</a></td></tr>
+            <tr><td><strong>CIA</strong></td><td><strong>唯一的保護</strong></td><td>活毒疫苗<strong>打種雞</strong>（8 週齡至開產前 4 週），<strong>產蛋期不能打</strong>；小雞太小不能打</td><td><a href="week11_雞傳染性貧血.html#section-control">第 11 份</a>、<a href="week36_病例討論一.html#section-serology">第 36 份</a></td></tr>
+            <tr><td><strong>aMPV</strong></td><td>局部呼吸道免疫<strong>不受影響</strong></td><td>3 週齡內母源抗體影響全身免疫、不影響呼吸道局部免疫；<strong>肉雞母源抗體低 → 1 日齡噴霧</strong>，中到高 → 約 2 週齡；種雞用活毒＋死毒讓子代得到<strong>高且整齊</strong>的母源抗體</td><td><a href="week19_禽間質肺病毒感染症.html#section-control">第 19 份</a></td></tr>
+            <tr><td><strong>DVH</strong></td><td>種鴨疫苗給雛鴨移行抗體</td><td>種鴨 4–6 週齡打、產蛋前再打、每 6 個月補強；雛鴨 1 日齡接種，<strong>有移行抗體延到 10–14 日齡</strong></td><td><a href="week21_水禽疾病一.html#section-dvhdx">第 21 份</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>回到截圖這題（DVH 雛鴨為什麼要延後）<span class="lv lv-must">必考</span></h3>
+      <ol>
+        <li><strong>種鴨先打疫苗</strong> → 種鴨產生抗體 → 經蛋給雛鴨<strong>移行抗體</strong>，保護孵出的前幾週（講義 p.42）。</li>
+        <li>雛鴨孵出就帶著移行抗體；如果<strong>1 日齡就打活毒疫苗</strong>，疫苗毒會被這些抗體中和，白打（講義 p.40）。</li>
+        <li>所以<strong>有移行抗體時延到 10–14 日齡</strong>，等它掉一些再打；<strong>沒有移行抗體的雛鴨</strong>（種鴨沒打疫苗）則可以在 1 日齡接種（補充：這是題目「若有移行抗體」這個條件的反面）。</li>
+        <li>2008 年疫情的背景（講義 p.40）：種鴨場顧慮<strong>疫苗緊迫造成產蛋下降</strong>、<strong>移行抗體干擾讓疫苗效果不彰</strong>、疫苗免疫後要一段時間才有保護，對雛鴨緩不濟急，所以雛鴨改用<strong>被動免疫（卵黃抗體）</strong>，見<a href="week21_水禽疾病一.html#section-dvhdx">第 21 份</a>。</li>
+      </ol>
+      <div class="alert alert-info"><div class="alert-label">補充資訊</div><p><strong>卵黃抗體</strong>也是「借來的抗體」：從耐過或人工感染的鴨取血清或蛋黃抗體直接給雛鴨，<strong>約 2–3 週被動保護</strong>，不用等小鴨自己產生免疫。跟移行抗體的原理一樣，差別是母鴨給的是「蛋裡的」，這個是「人給的」。</p></div>
+      <h3>常見混淆<span class="lv lv-must">必考</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>容易搞混</th><th>正確</th></tr></thead>
+          <tbody>
+            <tr><td>1 週齡 ND 抗體 256× → 小雞得了新城病</td><td><strong>母源抗體</strong>；ND 不介蛋傳染；有抗體保護反而不會發病（第 35 份）</td></tr>
+            <tr><td>母源抗體越高越好</td><td>保護小雞，但<strong>會干擾活毒疫苗</strong>；要依力價選時機</td></tr>
+            <tr><td>母源抗體可以拿來診斷小雞感染</td><td><strong>不能</strong>；1 週齡的抗體是母源的，要看免疫前後的變化（第 18 份）</td></tr>
+            <tr><td>所有疫苗都被母源抗體干擾一樣多</td><td><strong>IBD &gt; ND &gt; IB &gt; ILT</strong>；黏膜局部免疫（aMPV）不太受影響</td></tr>
+            <tr><td>小雞太小所以疫苗不能打</td><td>CIA 就是因為小雞不能打，才<strong>打種雞、靠母源抗體</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>練習題</h3>
+      <div class="quiz-item">
+        <div class="quiz-q">1. （自編）下列何者是母源抗體的特性？</div>
+        <ul class="quiz-options"><li>(A) 小雞孵出後自己產生，持續終生</li><li>(B) 來自母雞，經卵黃（IgY）與蛋白（IgA、IgM）傳給小雞，半衰期約 4 天</li><li>(C) 只在腸道出現，血液沒有</li><li>(D) 會增強活毒疫苗的效果</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：<a href="week16_禽類免疫系統.html#section-maternal">第 16 份</a>、<a href="week17_疫苗與疫苗接種.html#section-maternal">第 17 份</a>。(A) 錯：是母雞給的被動抗體，會一直下降。(C) 錯：IgY 在血液，IgM、IgA 在腸道，兩個地方都有。(D) 錯：母源抗體會<strong>中和</strong>活毒疫苗，降低效果。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">2. （自編）種鴨有施打 DVH 疫苗，其雛鴨的活毒疫苗接種日齡應？為什麼？</div>
+        <ul class="quiz-options"><li>(A) 1 日齡，因為越早越好</li><li>(B) 延到 10–14 日齡，因為移行抗體會中和活毒疫苗</li><li>(C) 不需要接種，因為終生免疫</li><li>(D) 延到 8 週齡，因為雛鴨太小</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：講義 p.42「有移行抗體延到 10–14 日齡」，p.40 說明移行抗體會干擾疫苗效果（<a href="week21_水禽疾病一.html#section-dvhdx">第 21 份</a>）。(A) 錯：1 日齡是沒有移行抗體的雛鴨的接種日齡。(C) 錯：移行抗體會下降，不是終生。(D) 錯：講義寫 10–14 日齡，8 週齡不是這個病的接種日齡。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">3. （自編）CIA 疫苗為什麼打種雞、不打小雞？</div>
+        <ul class="quiz-options"><li>(A) 小雞免疫系統完全不會反應</li><li>(B) 疫苗是活毒，對 8 週齡以下有致病性；種雞產生的移行抗體保護小雞</li><li>(C) 因為 CIA 只感染成雞</li><li>(D) 因為種雞疫苗可以在產蛋期補打</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：<a href="week11_雞傳染性貧血.html#section-control">第 11 份</a>：不可施打於 8 週齡以下，靠種雞的移行抗體保護小雞。(A) 錯：不是不會反應，而是疫苗本身會致病。(C) 錯：CIA 以 2 週齡以下最嚴重。(D) 錯：產蛋期<strong>不可以</strong>打，疫苗毒會傳給小雞使小雞發病（第 36 份 p.32）。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">4. （自編）一群肉雞 1 週齡時 ND HI 抗體多數 128×，農民說小雞得了新城病。你的判斷是？</div>
+        <ul class="quiz-options"><li>(A) 確診新城病，應該撲殺</li><li>(B) 是母源抗體，不代表感染；ND 不介蛋傳染</li><li>(C) 是疫苗抗體</li><li>(D) 一定是 IB</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：1 週齡的抗體是母源抗體，有抗體保護小雞不太可能得 ND（<a href="week35_器官系統疾病診斷.html#section-nervous">第 35 份</a>、<a href="week18_雞血清抗體力價判讀.html#section-dx">第 18 份</a>）。(A) 錯：抗體高不能當作感染的證據。(C) 錯：1 週齡還沒打疫苗，抗體來自母雞。(D) 錯：沒有依據。</p></details>
+      </div>
+
+      <footer class="note-footer">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式診斷依據。</footer>
+    </div>
+
+    <div class="section" id="section-serum">
+      <div class="section-head"><div class="section-num">7</div><h2>血清、血漿與採血管：差在哪、為什麼要加抗凝劑</h2></div>
+      <p class="section-desc">血清＝血液凝固後流出的液體（沒有纖維蛋白）；血漿＝加了抗凝劑、沒凝固的液體（有纖維蛋白）；抗凝劑多半是抓走血鈣讓凝固停住，所以管子的添加物決定能做什麼檢驗。（整理於 2026-12-21；牽涉：期末第 34 份（現場調查）；第 18、17 份（抗體判讀）；第 32 份（球蟲、白冠病血液抹片）；延伸：小動物心臟標記（補充））</p>
+
+      <div class="overview">
+        <div class="overview__title overview__title--kp">KEY POINTS</div>
+        <ol>
+          <li><strong>血清</strong>：血液在體外<strong>凝固</strong>後流出的液體，<strong>沒有纖維蛋白</strong>、沒有抗凝劑。<strong>血漿</strong>：體內本來就有的液體，抽出來<strong>加抗凝劑不讓它凝固</strong>，<strong>有纖維蛋白</strong>（<a href="week34_現場調查.html#section-blood">第 34 份</a>）。</li>
+          <li><strong>測抗體或一般血液化學用血清</strong>；冬天或屠宰場血液凝不好、血清分不出來，才改用抗凝劑取血漿。</li>
+          <li><strong>兩個數值差異</strong>：血清的<strong>鉀較高</strong>（凝固時從紅血球與血小板流出）；血漿的<strong>總蛋白較高</strong>（含纖維蛋白）。其他成分沒有差別。</li>
+          <li><strong>抗凝劑 EDTA、citrate、oxalate 都是「抓走血鈣」</strong>，血鈣是凝固必需的；所以它們會干擾離子；<strong>測離子要用肝素</strong>。</li>
+        </ol>
+      </div>
+      <h3>血清與血漿怎麼來的<span class="lv lv-must">必考</span></h3>
+      <figure class="tp-fig"><svg class="tp-svg" viewBox="0 0 880 330" role="img" aria-label="血清與血漿的製備示意圖" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100%" height="100%" fill="#fbf8f2"/><text x="440" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">同一管血，拿出來後兩條路</text><rect x="330" y="36" width="220" height="36" rx="7" fill="#fff8e6" stroke="#8c7763" stroke-width="1.4"/><text x="440.0" y="58.2" text-anchor="middle" font-size="12" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">全血：血球＋血小板＋血漿</text><path d="M380 72 L215 112" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><path d="M500 72 L665 112" stroke="#8c7763" stroke-width="1.5" fill="none" marker-end="url(#ar6)"/><rect x="70" y="112" width="290" height="34" rx="7" fill="#fbe9e7" stroke="#8c7763" stroke-width="1.4"/><text x="215.0" y="133.2" text-anchor="middle" font-size="12" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">不加抗凝劑：靜置，讓它凝固</text><text x="215" y="166" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">纖維蛋白原 → 纖維蛋白，把血球黏成血塊</text><text x="215" y="183" text-anchor="middle" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">（凝固需要 Ca²⁺）</text><path d="M215 192 L215 208" stroke="#8c7763" stroke-width="1.5" marker-end="url(#ar6)"/><text x="285" y="204" text-anchor="start" font-size="11" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">離心</text><defs><clipPath id="tc120"><path d="M120 212 L120 290.0 Q120 312 142.0 312 Q164 312 164 290.0 L164 212 Z"/></clipPath></defs><g clip-path="url(#tc120)"><rect x="120" y="212" width="44" height="56.00000000000001" fill="#f3d06a"/><rect x="120" y="267.0" width="44" height="46.0" fill="#7d1f1f"/></g><path d="M120 212 L120 290.0 Q120 312 142.0 312 Q164 312 164 290.0 L164 212" fill="none" stroke="#8c7763" stroke-width="2"/><rect x="117" y="203" width="50" height="10" rx="3" fill="#8c7763"/><text x="184" y="248" text-anchor="start" font-size="13" font-weight="700" fill="#8a6200" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">血清</text><text x="184" y="264" text-anchor="start" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">沒有纖維蛋白</text><text x="184" y="280" text-anchor="start" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">鉀較高</text><text x="184" y="306" text-anchor="start" font-size="11" font-weight="400" fill="#7d1f1f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">血塊（血球＋纖維蛋白）</text><rect x="520" y="112" width="290" height="34" rx="7" fill="#e8f1f8" stroke="#8c7763" stroke-width="1.4"/><text x="665.0" y="133.2" text-anchor="middle" font-size="12" font-weight="700" fill="#3b3029" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">加抗凝劑：不讓它凝固</text><text x="665" y="166" text-anchor="middle" font-size="11.5" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">EDTA、citrate、oxalate：抓走血鈣 → 凝固停住</text><text x="665" y="183" text-anchor="middle" font-size="11" font-weight="400" fill="#7a6a5a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">肝素：不抓鈣，用來測離子</text><path d="M665 192 L665 208" stroke="#8c7763" stroke-width="1.5" marker-end="url(#ar6)"/><text x="735" y="204" text-anchor="start" font-size="11" font-weight="700" fill="#b05a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">離心</text><defs><clipPath id="tc570"><path d="M570 212 L570 290.0 Q570 312 592.0 312 Q614 312 614 290.0 L614 212 Z"/></clipPath></defs><g clip-path="url(#tc570)"><rect x="570" y="212" width="44" height="51.0" fill="#f9e79f"/><rect x="570" y="262.0" width="44" height="5.0" fill="#f6f6f2"/><rect x="570" y="266.0" width="44" height="47.0" fill="#b02a2a"/></g><path d="M570 212 L570 290.0 Q570 312 592.0 312 Q614 312 614 290.0 L614 212" fill="none" stroke="#8c7763" stroke-width="2"/><rect x="567" y="203" width="50" height="10" rx="3" fill="#8c7763"/><text x="634" y="248" text-anchor="start" font-size="13" font-weight="700" fill="#8a6200" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">血漿</text><text x="634" y="264" text-anchor="start" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">含纖維蛋白原</text><text x="634" y="280" text-anchor="start" font-size="11" font-weight="400" fill="#4a3b2f" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">總蛋白較高</text><text x="634" y="306" text-anchor="start" font-size="11" font-weight="400" fill="#b02a2a" font-family="system-ui,-apple-system,PingFang TC,Noto Sans TC,sans-serif">血球沉在底部</text><line x1="440" y1="100" x2="440" y2="320" stroke="#d8cbb8" stroke-dasharray="4 4"/><defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#8c7763"/></marker></defs></svg><figcaption>圖 13　同一管全血的兩種處理（示意圖）。左：不加抗凝劑，血液凝固，離心後上層是血清；右：加抗凝劑，不凝固，離心後上層是血漿。血球層的比例為示意。</figcaption></figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>血漿（plasma）</th><th>血清（serum）</th></tr></thead>
+          <tbody>
+            <tr><td>本質</td><td>體內本來就有的液體</td><td>血液在體外凝固後的產物</td></tr>
+            <tr><td>纖維蛋白</td><td><strong>有</strong></td><td>無</td></tr>
+            <tr><td>抗凝劑</td><td><strong>有</strong>：EDTA、citrate、oxalate，或<strong>肝素</strong></td><td>無</td></tr>
+            <tr><td><strong>鉀離子</strong></td><td>較低</td><td><strong>較高</strong>：凝固時鉀從紅血球與血小板流出</td></tr>
+            <tr><td><strong>總蛋白</strong></td><td><strong>較高</strong>（含纖維蛋白）</td><td>較低</td></tr>
+            <tr><td>amylase、AST</td><td>有報告稍高</td><td>稍低</td></tr>
+            <tr><td>怎麼拿到</td><td>加抗凝劑後離心</td><td>靜置凝固後離心</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>（<a class="pdf-link" href="pdf/現場調查.pdf#page=31">p.31</a>）其他成分都沒有差別。</p>
+      <h3>為什麼加抗凝劑就不凝固？<span class="lv lv-know">理解</span></h3>
+      <ol>
+        <li>凝固是一連串酵素反應，最後把<strong>纖維蛋白原變成纖維蛋白</strong>，把血球黏成血塊；這條反應鏈需要<strong>鈣離子（Ca²⁺）</strong>當輔因子（補充）。</li>
+        <li><strong>EDTA、citrate（檸檬酸鹽）、oxalate（草酸鹽）都是把血鈣抓走或沉澱掉</strong>，鏈子斷在鈣這一步，血液就不凝固（講義：「可除去血鈣而阻礙血液凝固」，<a class="pdf-link" href="pdf/現場調查.pdf#page=31">p.31</a>）。</li>
+        <li><strong>肝素（heparin）不抓鈣</strong>，是增強體內的抗凝血酶、阻止凝固（補充），所以<strong>不會改變血裡的離子</strong>，講義說「若須測定血液離子成份則要用肝素抗凝」。</li>
+      </ol>
+      <div class="alert alert-warn"><div class="alert-label">注意</div><p><strong>為什麼不能用 EDTA 測離子？</strong>因為它本身就是抓鈣的，血鈣會被它拿走，數值失真；EDTA 常以鉀鹽形式添加、citrate 常以鈉鹽形式添加，也會把鉀、鈉加進樣本（補充）。這就是第 34 份練習題 6「測定血中離子時，應使用 EDTA 抗凝」是錯誤敘述的原因。</p></div>
+      <h3>採血管（管蓋顏色）與用途<span class="lv lv-know">理解</span></h3>
+      <p>講義沒有列管子的顏色；下表是一般臨床常用的對照（補充），管蓋顏色<strong>依廠牌與實驗室略有不同</strong>，使用前看管上的標示。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>管子</th><th>添加物</th><th>得到什麼</th><th>常用來做什麼（補充）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>紅頭</strong>（無添加或促凝管）</td><td>無，或促凝劑</td><td><strong>血清</strong></td><td>血清學、抗體、一般生化</td></tr>
+            <tr><td><strong>金／黃頭</strong>（血清分離管）</td><td>促凝劑＋分離凝膠</td><td>血清（凝膠把血清與血塊隔開）</td><td>生化、抗體</td></tr>
+            <tr><td><strong>綠頭</strong></td><td><strong>肝素</strong></td><td><strong>血漿</strong></td><td><strong>測離子</strong>、緊急生化；禽類常用（補充）</td></tr>
+            <tr><td><strong>紫頭</strong></td><td><strong>EDTA</strong></td><td>全血或血漿</td><td>血液學（血球計數、血液抹片，血球形態保存較好）；<strong>不適合測離子</strong></td></tr>
+            <tr><td><strong>藍頭</strong></td><td><strong>檸檬酸鈉（citrate）</strong></td><td>血漿</td><td>凝血功能檢查（PT、aPTT，需精確比例）</td></tr>
+            <tr><td>灰頭</td><td>氟化鈉＋草酸鹽</td><td>血漿</td><td>血糖（抑制血球代謝葡萄糖）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>現場怎麼採、怎麼處理（講義）<span class="lv lv-must">必考</span></h3>
+      <ol>
+        <li>採血在<strong>生前</strong>做；2 週齡以上翼靜脈，1 日齡頸靜脈或心臟，鴨用隱靜脈或蹠底靜脈（<a href="week34_現場調查.html#section-blood">第 34 份</a>）。</li>
+        <li>採 <strong>1–2 cc</strong>，針筒拔出後<strong>垂直向上、拉到底部刻度增加空間，平放保溫</strong>；約 <strong>5 分鐘自然凝固</strong>，全部採完後一起郵寄（<a class="pdf-link" href="pdf/現場調查.pdf#page=23">p.23</a>）。</li>
+        <li><strong>切記不要加冰塊</strong>，以免血清形成不良；<strong>冬天血清形成不良可用紙箱加燈泡保溫</strong>（<a class="pdf-link" href="pdf/現場調查.pdf#page=23">p.23</a>）。</li>
+        <li><strong>溶血最常見</strong>：<strong>輕度溶血不影響（但要避免）、重度溶血要丟棄</strong>（<a class="pdf-link" href="pdf/現場調查.pdf#page=32">p.32</a>）（補充：溶血是紅血球破裂，內容物流出會影響數值）。</li>
+        <li>血液凝固不好、分不出血清（冬天、屠宰場接血）→ 改用<strong>抗凝劑取血漿</strong>（<a class="pdf-link" href="pdf/現場調查.pdf#page=31">p.31</a>）。</li>
+      </ol>
+      <p style="font-size:.9em; color:var(--fg-muted);">補充：為什麼不加冰塊？低溫會讓血液凝固與血塊收縮變慢，血清擠不出來；而且血球在低溫下比較容易破裂溶血。講義只寫結論。</p>
+      <h3>用在哪些期末的檢驗<span class="lv lv-know">理解</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>檢驗</th><th>用哪種檢體</th><th>來源</th></tr></thead>
+          <tbody>
+            <tr><td>ELISA、HI、凝集（抗體）</td><td><strong>血清</strong></td><td><a href="week18_雞血清抗體力價判讀.html#section-dx">第 18 份</a>；<a href="week34_現場調查.html#section-blood">第 34 份</a></td></tr>
+            <tr><td>沙門氏菌全血凝集</td><td><strong>全血</strong>（現場）；平板、試管凝集用血清</td><td><a href="week24_沙門氏菌感染症.html#section-dx">第 24 份</a></td></tr>
+            <tr><td>肉毒毒素</td><td><strong>血清（首選）</strong>、嗉囊、腸內容物</td><td><a href="week30_梭菌感染症.html#section-bot">第 30 份</a></td></tr>
+            <tr><td>白冠病、血液原蟲</td><td><strong>血液抹片</strong>（末梢血，用抗凝或直接抹）</td><td><a href="week32_原蟲感染症.html#section-leucolesion">第 32 份</a></td></tr>
+            <tr><td>血液生化、血球計數</td><td>依項目選血清、血漿（肝素）或 EDTA 全血</td><td>補充</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>延伸（小動物臨床）：犬貓心臟標記為什麼要黃頭管<span class="lv lv-skim">看過</span></h3>
+      <div class="alert alert-warn"><div class="alert-label">補充說明</div><p>這一節是臨床檢驗的一般原理，<strong>不是禽病學講義內容</strong>；各家實驗室與試劑的要求不同，<strong>送檢前以該實驗室的採檢手冊為準</strong>，下面的原因是常見的解釋，不是每套試劑都適用。</p></div>
+      <p>犬貓常驗的心臟標記：<strong>NT-proBNP</strong>（心室壁被拉扯時釋出）、<strong>cTnI／fTnI（心肌肌鈣蛋白 I）</strong>（心肌細胞受損時釋出）。這些檢驗多半用<strong>血清</strong>，所以常指定<strong>黃頭管（血清分離管，SST）</strong>。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>原因</th><th>說明（補充）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>檢驗用血清</strong></td><td>免疫分析法多半拿血清驗；黃頭管有促凝劑加分離凝膠，離心後凝膠在血清與血塊之間形成隔板，血清可以直接送、不再混到血球</td></tr>
+            <tr><td><strong>胜肽怕降解</strong></td><td>NT-proBNP 是胜肽，血液裡的蛋白酶會慢慢分解它；血清與血球越早分開越穩定。有些實驗室還要求冷藏或特殊保存管</td></tr>
+            <tr><td><strong>怕抗凝劑干擾</strong></td><td>有些免疫分析會被 EDTA 干擾（例如偵測系統的酵素需要金屬離子，EDTA 會把金屬離子抓走）；不同試劑不一定，所以實驗室只收它驗證過的檢體</td></tr>
+            <tr><td><strong>怕溶血</strong></td><td>溶血會干擾免疫分析的讀值，所以採血要避免溶血，這點跟講義的溶血處理是同一原則</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>對照上面的採血管表：<strong>紫頭（EDTA）不適合測離子</strong>，也常不被這類免疫分析接受；<strong>綠頭（肝素）</strong>有些項目可以（例如部分肌鈣蛋白檢驗接受肝素血漿），但要看實驗室規定。</p>
+      <h3>練習題</h3>
+      <div class="quiz-item">
+        <div class="quiz-q">1. （第 34 份練習題 6）關於血清與血漿，何者錯誤？</div>
+        <ul class="quiz-options"><li>(A) 血漿含纖維蛋白，血清沒有</li><li>(B) 血清的鉀離子比血漿高</li><li>(C) 測定血中離子時，應使用 EDTA 抗凝</li><li>(D) 血漿的總蛋白比血清高</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(C)</div><p class="quiz-explain">(C) 錯誤（本題答案）：測離子要用<strong>肝素</strong>；EDTA 靠抓走血鈣抗凝，會干擾離子數值（<a class="pdf-link" href="pdf/現場調查.pdf#page=31">p.31</a>）。(A) 正確：血漿含纖維蛋白。(B) 正確：凝固時鉀從紅血球與血小板流出，血清鉀較高。(D) 正確：血漿含纖維蛋白，總蛋白較高。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">2. （自編）EDTA、citrate、oxalate 共同的抗凝血原理是？</div>
+        <ul class="quiz-options"><li>(A) 把紅血球溶掉</li><li>(B) 除去血鈣，阻礙凝固</li><li>(C) 增強抗凝血酶</li><li>(D) 讓纖維蛋白溶解</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：講義 p.31「可除去血鈣而阻礙血液凝固」。(A) 錯：溶血是要避免的現象。(C) 錯：這是肝素的機轉（補充），不是這三者。(D) 錯：它們是阻止凝固發生，不是溶解已形成的纖維蛋白。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">3. （自編）冬天採血後血液一直凝固不好、血清分不出來，講義的做法是？</div>
+        <ul class="quiz-options"><li>(A) 放進冰塊中冷藏</li><li>(B) 用紙箱加燈泡保溫，或改用抗凝劑取血漿</li><li>(C) 直接丟棄</li><li>(D) 加更多針筒空氣</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：p.23 冬天可保溫，p.31 凝固不好改用抗凝劑取血漿。(A) 錯：講義「切記不要加冰塊」。(C) 錯：重度溶血才丟棄，不是凝固不好。(D) 錯：針筒要先壓出空氣；拔出後拉到底部刻度是增加空間，不是加空氣。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">4. （自編）血清的鉀離子為什麼比血漿高？</div>
+        <ul class="quiz-options"><li>(A) 血清裡加了鉀鹽</li><li>(B) 凝固時鉀從紅血球與血小板流出</li><li>(C) 血清含有纖維蛋白</li><li>(D) 血漿的鉀被抗凝劑抓走</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(B)</div><p class="quiz-explain">(B) 對：p.31。(A) 錯：血清不加任何添加物。(C) 錯：血清<strong>沒有</strong>纖維蛋白（凝固時用掉了）。(D) 錯：抗凝劑 EDTA、citrate、oxalate 抓的是鈣，不是鉀。</p></details>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-q">5. （自編，小動物臨床，非講義內容）犬貓的 NT-proBNP 檢驗常指定用黃頭管（血清分離管），下列何者不是合理的原因？</div>
+        <ul class="quiz-options"><li>(A) 檢驗用血清，凝膠隔板可把血清與血球分開</li><li>(B) 胜肽可能被血液中的蛋白酶分解，血清盡早與血球分開比較穩定</li><li>(C) 免疫分析可能被 EDTA 等抗凝劑干擾</li><li>(D) 黃頭管含有大量的鉀，可以提高 NT-proBNP 的數值</li></ul>
+        <details class="quiz-reveal"><summary></summary><div class="quiz-answer correct">答案：(D)</div><p class="quiz-explain">(D) 不是原因（本題答案）：黃頭管不是用來加鉀的，血清的鉀較高是因為凝固時血球釋出，跟 NT-proBNP 的數值無關（<a class="pdf-link" href="pdf/現場調查.pdf#page=31">p.31</a>）。(A)(B)(C) 都是常見的原因（補充）；實際要求以各實驗室的採檢手冊為準。</p></details>
+      </div>
+
+      <footer class="note-footer">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式診斷依據。</footer>
+    </div>
+
+    <div class="section" id="section-notes">
+      <div class="section-head"><div class="section-num">8</div><h2>各章讀書補充Note索引</h2></div>
+      <p class="section-desc">期末範圍各週筆記裡的黃框讀書補充Note（單一章節的問題），點標題直接跳到該處。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>講義</th><th>Note 標題</th></tr></thead>
+          <tbody>
+            <tr><td>第 14 份：非傳染性疾病</td><td><a href="week14_非傳染性疾病.html#section-afla">黃麴毒素的 B 群、G 群是什麼意思？</a></td></tr>
+            <tr><td>第 14 份：非傳染性疾病</td><td><a href="week14_非傳染性疾病.html#section-aflales">HPLC 是什麼？為什麼黃麴毒素要驗飼料？</a></td></tr>
+            <tr><td>第 14 份：非傳染性疾病</td><td><a href="week14_非傳染性疾病.html#section-rickets">鈣／D3 缺乏 vs 磷缺乏：副甲狀腺與血管侵入為什麼不同？</a></td></tr>
+            <tr><td>第 14 份：非傳染性疾病</td><td><a href="week14_非傳染性疾病.html#section-ascites">為什麼缺氧會肺高壓，然後有腹水？</a></td></tr>
+            <tr><td>第 15 份：家禽生產</td><td><a href="week15_家禽生產.html#section-broiler">A × B 公系、C × D 母系是全世界都一樣嗎？</a></td></tr>
+            <tr><td>第 15 份：家禽生產</td><td><a href="week15_家禽生產.html#section-colored">抱窩、抱蛋是什麼意思？</a></td></tr>
+            <tr><td>第 15 份：家禽生產</td><td><a href="week15_家禽生產.html#section-sexing">遲羽、速羽是什麼？怎麼用來分公母？</a></td></tr>
+            <tr><td>第 15 份：家禽生產</td><td><a href="week15_家禽生產.html#section-hatchery">O 有機生產是什麼？印在哪？台灣有誰做到？</a></td></tr>
+            <tr><td>第 16 份：禽類免疫系統</td><td><a href="week16_禽類免疫系統.html#section-history">絨毛尿囊膜（CAM）接種：接在哪裡、怎麼接？</a></td></tr>
+            <tr><td>第 17 份：疫苗與疫苗接種</td><td><a href="week17_疫苗與疫苗接種.html#section-immune">死毒、活毒疫苗的抗原是怎麼被免疫系統看到的？</a></td></tr>
+            <tr><td>第 17 份：疫苗與疫苗接種</td><td><a href="week17_疫苗與疫苗接種.html#section-immune">產蛋高峰與免疫力：為什麼 ND 要活毒＋死毒併用？</a></td></tr>
+            <tr><td>第 17 份：疫苗與疫苗接種</td><td><a href="week17_疫苗與疫苗接種.html#section-maternal">力價後面的「×」是什麼？怎麼用來推算接種日齡？</a></td></tr>
+            <tr><td>第 17 份：疫苗與疫苗接種</td><td><a href="week17_疫苗與疫苗接種.html#section-program">為什麼肉雞不用打禽痘（fowl pox, FP）疫苗？</a></td></tr>
+            <tr><td>第 20 份：禽痘</td><td><a href="week20_禽痘.html#section-vaccine">翼膜接種針為什麼有兩根針頭？</a></td></tr>
+            <tr><td>第 21 份：水禽疾病一</td><td><a href="week21_水禽疾病一.html#section-dvhdx">什麼是移行抗體？為什麼雛鴨有移行抗體要延後接種？</a></td></tr>
+            <tr><td>第 30 份：梭菌感染症</td><td><a href="week30_梭菌感染症.html#section-bot">為什麼肉毒中毒麻痺得很明顯，剖檢卻沒有病變？</a></td></tr>
+            <tr><td>第 32 份：原蟲感染症</td><td><a href="week32_原蟲感染症.html#section-cocsp">七種球蟲的寄生部位怎麼記？</a></td></tr>
+            <tr><td>第 32 份：原蟲感染症</td><td><a href="week32_原蟲感染症.html#section-coccontrol">為什麼要穿梭、輪換用藥？</a></td></tr>
+            <tr><td>疫苗與防治概念</td><td><a href="疫苗與防治概念.html#section-prime">先打死毒不行嗎？死毒不是也會產生抗體？</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <footer class="note-footer">本頁為個人課堂筆記整理，僅供學習與複習使用，不作為正式診斷依據。</footer>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function showSection(id) {
+  const el = document.getElementById('section-' + id);
+  if (el) el.scrollIntoView({ block: 'start' });
+  setActive(id);
+}
+function setActive(id) {
+  document.querySelectorAll('nav.toc a').forEach(a => a.classList.remove('active'));
+  const a = document.getElementById('nav-' + id);
+  if (a) a.classList.add('active');
+}
+(function () {
+  const secs = [...document.querySelectorAll('.section[id^="section-"]')];
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) setActive(e.target.id.replace('section-', '')); });
+  }, { rootMargin: '-15% 0px -75% 0px' });
+  secs.forEach(sec => io.observe(sec));
+})();
+function toggleTheme() {
+  const html = document.documentElement, btn = document.getElementById('themeBtn');
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  btn.textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+(function(){ const t=localStorage.getItem('theme'); if(t){ document.documentElement.setAttribute('data-theme',t); document.getElementById('themeBtn').textContent = t==='dark'?'☀️':'🌙'; } })();
+
+document.addEventListener('DOMContentLoaded', function () {
+  if (location.hash && location.hash.indexOf('#section-') === 0) {
+    const id = location.hash.replace('#section-', '');
+    if (document.getElementById('section-' + id)) showSection(id);
+  }
+});
+
+const SECTION_NAMES = {
+  abstract: '怎麼用這頁',
+  immuno: '免疫抑制',
+  types: '血清型、毒素型、基因型',
+  gram: '細菌的三個基本特徵',
+  tests: '鑑定與檢驗試驗',
+  maternal: '移行抗體（母源抗體）',
+  serum: '血清、血漿與採血管',
+  notes: '各章讀書補充Note索引',
+};
+
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('.search-wrap')) closeSearch();
+});
+
+function closeSearch() {
+  document.getElementById('searchResults').classList.remove('open');
+  document.getElementById('searchInput').classList.remove('has-results');
+}
+
+function doSearch(q) {
+  const resultsBox = document.getElementById('searchResults');
+  const input = document.getElementById('searchInput');
+  q = q.trim();
+
+  if (!q) { closeSearch(); resultsBox.innerHTML = ''; return; }
+
+  const reg = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  const results = [];
+
+  document.querySelectorAll('.section').forEach(section => {
+    const sectionId = section.id.replace('section-', '');
+    const sectionName = SECTION_NAMES[sectionId] || sectionId;
+
+    section.querySelectorAll('td, li, p, h3, h4, .step-text, .card-title, .quiz-q, .quiz-explain, .figure-caption').forEach(el => {
+      if (el.closest('script') || el.closest('style')) return;
+      const text = el.textContent.trim();
+      reg.lastIndex = 0;
+      if (text && reg.test(text)) {
+        reg.lastIndex = 0;
+        const idx = text.search(reg);
+        const start = Math.max(0, idx - 30);
+        const end = Math.min(text.length, idx + 60);
+        let snippet = (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+        snippet = snippet.replace(reg, '<mark>$1</mark>');
+        results.push({ sectionId, sectionName, snippet });
+        reg.lastIndex = 0;
+      }
+    });
+  });
+
+  if (results.length === 0) {
+    resultsBox.innerHTML = '<div class="sr-empty">找不到「' + q + '」相關結果</div>';
+    resultsBox.classList.add('open');
+    input.classList.add('has-results');
+    return;
+  }
+
+  const bySection = {};
+  results.forEach(r => {
+    if (!bySection[r.sectionId]) bySection[r.sectionId] = { name: r.sectionName, items: [] };
+    if (bySection[r.sectionId].items.length < 4) bySection[r.sectionId].items.push(r.snippet);
+  });
+
+  let html = '';
+  let total = 0;
+  Object.keys(bySection).forEach(sid => {
+    const group = bySection[sid];
+    total += group.items.length;
+    html += '<div class="sr-header">' + group.name + '</div>';
+    group.items.forEach(snippet => {
+      html += '<div class="sr-item" onclick="showSection(\'' + sid + '\'); closeSearch();"><span class="sr-section">' + group.name + '</span><span class="sr-text">' + snippet + '</span></div>';
+    });
+  });
+  html += '<div class="sr-count">共 ' + total + ' 筆結果</div>';
+
+  resultsBox.innerHTML = html;
+  resultsBox.classList.add('open');
+  input.classList.add('has-results');
+}
+</script>
+<div id="pdfPanel" aria-label="講義 PDF">
+  <div id="pdfDrag" title="拖曳調整寬度"></div>
+  <div class="pdfbar">
+    <strong id="pdfTitle">講義</strong>
+    <button type="button" id="pdfPrev" title="上一頁">‹</button>
+    <button type="button" id="pdfNext" title="下一頁">›</button>
+    <a id="pdfNewTab" href="#" target="_blank" rel="noopener" title="在新分頁開啟">↗</a>
+    <button type="button" id="pdfClose" title="關閉">✕</button>
+  </div>
+  <iframe id="pdfFrame" title="講義 PDF"></iframe>
+</div>
+<script>
+(function () {
+  var panel = document.getElementById('pdfPanel'), frame = document.getElementById('pdfFrame');
+  var cur = { file: '', page: 1 };
+  function show(file, page) {
+    cur.file = file; cur.page = page;
+    var url = file + '#page=' + page;
+    // 同一份 PDF 只改 #page 時 Safari 不會跳頁，先清空再載入
+    if (frame.dataset.file === file) { frame.src = 'about:blank'; setTimeout(function () { frame.src = url; }, 30); }
+    else { frame.src = url; frame.dataset.file = file; }
+    document.getElementById('pdfTitle').textContent = '講義 p.' + page;
+    document.getElementById('pdfNewTab').href = url;
+    document.body.classList.add('pdf-open');
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a.pdf-link, a.pdf-open-link');
+    if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    var m = a.getAttribute('href').match(/^(.*?)(?:#page=(\d+))?$/);
+    show(m[1], parseInt(m[2] || '1', 10));
+  });
+  document.getElementById('pdfClose').onclick = function () { document.body.classList.remove('pdf-open'); };
+  document.getElementById('pdfPrev').onclick = function () { if (cur.page > 1) show(cur.file, cur.page - 1); };
+  document.getElementById('pdfNext').onclick = function () { show(cur.file, cur.page + 1); };
+  var drag = document.getElementById('pdfDrag');
+  drag.addEventListener('mousedown', function (e) {
+    e.preventDefault(); document.body.classList.add('pdf-dragging');
+    function mv(ev) { var w = Math.min(Math.max(window.innerWidth - ev.clientX, 320), window.innerWidth - 360); document.documentElement.style.setProperty('--pdfw', w + 'px'); }
+    function up() { document.body.classList.remove('pdf-dragging'); removeEventListener('mousemove', mv); removeEventListener('mouseup', up);
+      try { localStorage.setItem('pdfw', getComputedStyle(document.documentElement).getPropertyValue('--pdfw')); } catch (_) {} }
+    addEventListener('mousemove', mv); addEventListener('mouseup', up);
+  });
+  try { var w = localStorage.getItem('pdfw'); if (w) document.documentElement.style.setProperty('--pdfw', w); } catch (_) {}
+})();
+</script>
+
+<script src="../../assets/nav-data.js"></script>
+<script src="../../assets/nav.js"></script>
+<script>
+initSiteNav('siteNav', 'navPanel');
+</script>
+
+</body>
+</html>

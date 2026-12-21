@@ -412,3 +412,25 @@ body.ah footer.note-footer { background: none; border: 0; }
 .overview dd ol, .overview dd ul { margin: 0; padding-left: 1.3em; }
 .overview dd li + li { margin-top: .3rem; }
 @media (max-width: 720px) { .overview dl { grid-template-columns: 1fr; gap: .2rem; } .overview dd { margin-bottom: var(--sp-3); } }
+
+/* 老師上課口述（直接嵌在內文，不用展開）：<p class="said"><span class="said-tag">老師上課</span>…</p>；清單內可單用 <span class="said-tag">老師</span> */
+.said { border-left: 3px solid var(--accent); padding: .15rem 0 .15rem .75rem; margin: .7rem 0; }
+.said-tag { display: inline-block; font-size: .72em; font-weight: 700; letter-spacing: .02em; color: var(--accent); background: var(--accent-bg); border-radius: 999px; padding: .05em .6em; margin-right: .45em; vertical-align: .12em; white-space: nowrap; }
+ul.said, ol.said { padding-left: 1.9rem; }
+.said-tag--mine { color: var(--fg); background: var(--bg2); }
+.said .mine { margin: .35rem 0 0; font-size: .95em; }
+/* 講義原圖 vs 使用者手寫筆記版 左右對照（assemble_page.py 的 [[C:頁|圖說]]） */
+.figure-compare__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: start; }
+@media (max-width: 760px) { .figure-compare__grid { grid-template-columns: 1fr; } }
+.figure-compare__grid a { display: block; text-decoration: none; }
+.figure-compare__label { display: inline-block; margin-top: .3rem; font-size: var(--text-xs); font-weight: 700; color: var(--fg-muted); }
+.figure-compare__label--mine { color: var(--accent); }
+/* 老師上課區塊旁的「錄音 m:ss」→ 逐字稿閱讀版 */
+.said-tx { font-size: .74em; color: var(--fg-dim); text-decoration: none; border-bottom: 1px dotted var(--line); margin-right: .45em; white-space: nowrap; vertical-align: .1em; }
+.said-tx:hover { color: var(--accent); border-bottom-color: var(--accent); }
+/* 頁首「原始資料」列（逐字稿閱讀版、本機錄音），比照 FASAVA 的 .fas-sources */
+.src-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: .2rem 0 var(--sp-4); font-size: var(--text-xs); }
+.src-row__label { font-weight: 700; color: var(--fg-dim); }
+.src-row a { padding: .15rem .65rem; border: 1px solid var(--line); border-radius: 999px; color: var(--fg); text-decoration: none; background: var(--bg); }
+.src-row a:hover { border-color: var(--accent); color: var(--accent); }
+.src-row__off { color: var(--fg-dim); }
